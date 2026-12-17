@@ -1,0 +1,438 @@
+.game {
+  font-size: 14px;
+  min-width: 0;
+}
+.game .brief {
+  background: #f1f8eb;
+  border-radius: 10px;
+  padding: 13px 16px;
+  color: #274c23;
+  font-weight: 550;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.options,
+.wires,
+.plugs,
+.tester,
+.rack {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.options button,
+.piece,
+.drop,
+.pictures button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid #cee0c7;
+  background: white;
+  min-height: 44px;
+  font-weight: 550;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.game .active,
+.game .over,
+.piece:hover,
+.drop:hover,
+.options button:hover,
+.pictures button:hover,
+.pictures .tagged {
+  background: #edfbdf;
+  border-color: #6eb734;
+  color: #295b13;
+  box-shadow: 0 0 0 1px #6eb734;
+}
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 18px;
+}
+.pictures button {
+  background: white;
+  padding: 8px;
+  overflow: hidden;
+}
+.picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: url(/images/games/components.webp) no-repeat;
+  background-size: 400% 400%;
+  border-radius: 9px;
+  max-height: 168px;
+  max-width: 168px;
+}
+.pictures b {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  border-radius: 50%;
+  background: #478f20;
+  color: white;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+}
+.repeater {
+  width: 58px;
+  height: 78px;
+  border: 1px solid #aab9bb;
+  background: linear-gradient(100deg, #eee, white, #ddd);
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  box-shadow: 3px 8px 7px #13271335;
+}
+.repeater i {
+  background: #8bcc4e;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.patch {
+  display: grid;
+  grid-template-columns: 40% 40%;
+  justify-content: space-between;
+  position: relative;
+}
+.patch > div {
+  display: grid;
+  gap: 12px;
+}
+.patch svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: #66b736;
+  stroke-width: 2.5;
+  stroke-dasharray: 7 3;
+  animation: flow 25s linear infinite;
+}
+.patch button {
+  flex-wrap: wrap;
+}
+.piece {
+  cursor: grab;
+}
+.drop {
+  border-style: dashed;
+  background: #fafcf9;
+}
+.connector {
+  display: grid;
+  gap: 2px;
+  padding: 4px;
+  background: #273534;
+  border: 2px solid #a4aba6;
+  border-radius: 3px;
+  min-height: 13px;
+  min-width: 30px;
+}
+.connector i {
+  background: #f0ce75;
+  border: 1px solid #b78324;
+  width: 4px;
+  height: 5px;
+}
+.round i {
+  border-radius: 50%;
+}
+.bevel {
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
+}
+.flat {
+  border-bottom: 5px solid #d8b268;
+}
+.bins {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+.bins .drop {
+  min-height: 130px;
+  flex-direction: column;
+}
+.bins span {
+  font-weight: 400;
+  font-size: 13px;
+  color: #367a14;
+}
+.field {
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+.field :is(input, select) {
+  margin: 0;
+}
+.diagnostic {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+.diagnostic img {
+  width: 27%;
+  max-height: 195px;
+  object-fit: contain;
+}
+.wires {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.wires button {
+  font-size: 12px;
+  flex-direction: column;
+  padding: 8px 3px;
+}
+.wire {
+  width: 72%;
+  height: 10px;
+  display: block;
+  border-radius: 5px;
+  border: 1px solid #14291c42;
+  background: linear-gradient(#ffffff66, transparent 50%, #0002), var(--wire, #aaa);
+}
+.wire.striped {
+  background: repeating-linear-gradient(60deg, white 0 7px, var(--wire) 7px 10px);
+}
+.plugs {
+  margin-top: 24px;
+  gap: 24px;
+}
+.plugs > div {
+  width: min(100%, 300px);
+  text-align: center;
+}
+.plug {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  padding: 10px;
+  background: linear-gradient(130deg, #b5ceddb3, #f6fbff, #acbfca);
+  border: 3px double #869da8;
+  border-radius: 6px;
+  margin-top: 10px;
+  box-shadow: 0 4px 10px #042d401a;
+}
+.plug .drop {
+  display: flex;
+  flex-direction: column;
+  border-radius: 3px;
+  padding: 3px;
+  background: #ffffff80;
+  gap: 0;
+}
+.plug .drop > i:first-of-type {
+  width: 72%;
+  height: 32px;
+  background: linear-gradient(90deg, #9e7122, #ffe089, #c28a24);
+}
+.plug .wire {
+  height: 75px;
+  width: 80%;
+  border-radius: 2px;
+}
+.crimp .drop > i:first-of-type {
+  animation: crimp 0.55s forwards;
+}
+@keyframes crimp {
+  50% {
+    transform: translateY(12px);
+  }
+  100% {
+    transform: translateY(5px);
+  }
+}
+.tester,
+.rack {
+  padding: 15px;
+  border-radius: 10px;
+  background: #243236;
+  color: white;
+  margin-top: 14px;
+}
+.tester span,
+.rack span {
+  display: grid;
+  place-items: center;
+  gap: 5px;
+  font: 12px var(--mono);
+}
+.rack span {
+  background: #111d25;
+  border: 2px solid #7e898a;
+  padding: 6px 10px;
+}
+.led {
+  display: inline-block;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  background: #ed6752;
+  box-shadow: 0 0 6px currentColor;
+  color: #ed6752;
+}
+.led.ok {
+  background: #76d332;
+  color: #76d332;
+}
+.tester .led {
+  animation: flash 1.5s infinite;
+}
+@keyframes flash {
+  50% {
+    opacity: 0.2;
+  }
+}
+.device {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.5fr 1fr 1.4fr 16px;
+  gap: 12px;
+}
+.device p {
+  font-size: 12px;
+}
+.config {
+  max-width: 590px;
+  margin: auto;
+  border: 1px solid #cad7e2;
+  border-radius: 13px;
+  overflow: hidden;
+}
+.config h4 {
+  background: #275374;
+  color: white;
+  padding: 17px;
+}
+.config.wifi h4 {
+  background: #1d5037;
+}
+.config > div {
+  padding: 20px;
+}
+.terminal {
+  background: #102127;
+  padding: 22px;
+  border-radius: 12px;
+  height: 365px;
+  overflow: auto;
+  color: #ceffc6;
+  font: 14px/1.6 var(--mono);
+}
+.terminal pre {
+  white-space: pre-wrap;
+  margin-bottom: 10px;
+}
+.terminal form input[type],
+.terminal form input:not([type]) {
+  font: inherit;
+  border: none;
+  background: transparent;
+  color: white;
+  box-shadow: none;
+  padding: 0;
+}
+.lab {
+  display: grid;
+  grid-template-columns: 1fr minmax(195px, 32%);
+  gap: 15px;
+}
+.labmap {
+  position: relative;
+  height: 400px;
+  border-radius: 12px;
+  background: #f5faf5;
+  overflow: hidden;
+}
+.labmap button,
+.labmap .switch {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: white;
+  border-radius: 8px;
+  padding: 7px;
+  font-size: 11px;
+  text-align: center;
+  border: 1px solid var(--border);
+  touch-action: none;
+}
+.labmap svg {
+  margin: auto;
+}
+.labmap .switch {
+  top: 50%;
+  left: 50%;
+  background: #214037;
+  color: white;
+}
+.labmap > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  stroke: #db6746;
+  stroke-width: 0.5;
+}
+.labmap .good {
+  stroke: #59b222;
+  stroke-dasharray: 2 1;
+  animation: flow 44s linear infinite;
+}
+.labmap .led {
+  display: block;
+  margin: 3px auto 0;
+  width: 7px;
+  height: 7px;
+}
+@media (max-width: 680px) {
+  .field,
+  .lab {
+    grid-template-columns: 1fr;
+  }
+  .pictures {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .device {
+    grid-template-columns: 1fr 1fr 16px;
+  }
+  .device > div {
+    grid-column: span 3;
+  }
+  .game .piece,
+  .game .drop {
+    font-size: 12px;
+    padding: 8px 4px;
+  }
+  .plug .drop {
+    padding: 2px;
+  }
+  .game .patch {
+    grid-template-columns: 42% 42%;
+  }
+  .game .wires {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .game .wires button {
+    font-size: 10px;
+  }
+  .terminal {
+    font-size: 12px;
+  }
+}
