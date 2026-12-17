@@ -19,14 +19,21 @@ if (
 if (!prod) {
   mkdirSync(dir, { recursive: true })
   for (const k of ['JWT_SECRET', 'REFRESH_TOKEN_SECRET']) {
-    if (!existsSync(dir + k))
-      writeFileSync(dir + k, randomBytes(48).toString('hex'), { mode: 0o600, flag: 'wx' })
+    if (env[k]) continue
+    if (!existsSync(dir + k)) {
+      try {
+        writeFileSync(dir + k, randomBytes(48).toString('hex'), { mode: 0o600, flag: 'wx' })
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error
+      }
+    }
     env[k] ||= readFileSync(dir + k, 'utf8')
   }
 }
 let local
 export async function connect(test = false) {
   let uri = test ? null : env.MONGODB_URI
+  if (prod && !uri) throw Error('MongoDB URI is required in production')
   if (!uri) {
     const { MongoMemoryServer } = await import('mongodb-memory-server-core')
     const dbName = test ? 'battle_test' : 'battle_dev'

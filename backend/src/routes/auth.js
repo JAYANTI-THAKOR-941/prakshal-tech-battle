@@ -32,7 +32,6 @@ router.post('/auth/register', guard, async (req, res) => {
     .object({
       ...profile,
       email,
-      mobile: profile.mobile,
       rollNumber: roll,
       password,
       confirmPassword: password,
@@ -44,9 +43,10 @@ router.post('/auth/register', guard, async (req, res) => {
   ensure((await activeEvent()).registration, 'Registration closed', 409)
   ensure(b.rollNumber !== 'ADMIN', 'This roll number is reserved', 409)
   await options(b)
+  const { password: plainPassword, confirmPassword, terms, ...student } = b
   const u = await User.create({
-    ...b,
-    passwordHash: await bcrypt.hash(b.password, 12),
+    ...student,
+    passwordHash: await bcrypt.hash(plainPassword, 12),
     lastLogin: new Date(),
     termsAcceptedAt: new Date(),
   })
