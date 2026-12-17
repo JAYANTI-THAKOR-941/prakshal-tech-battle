@@ -19,6 +19,7 @@ export default function Game(props) {
       n10: Sort,
       n13: Tickets,
       h1: Identify,
+      h5: v.fields ? Rapid : Hardware,
       h3: Patch,
       h4: Sort,
       h9: Patch,
