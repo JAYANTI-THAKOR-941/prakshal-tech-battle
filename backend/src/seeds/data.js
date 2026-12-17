@@ -75,6 +75,9 @@ export async function seed(test = false) {
       ))
     }
     if (_id === 'hardware') {
+      await db.Game.updateOne({ _id: 'h5', name: 'Memory Master' }, {
+        $set: { name: syllabus[19][0], instructions: syllabus[19][1] },
+      })
       // Replace the retired default games in place so existing IDs, scores and
       // already-assigned challenge snapshots remain intact.
       await Promise.all(['RAM Challenge', 'Storage Master', 'Power Connection Challenge'].map((name, i) =>
