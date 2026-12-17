@@ -1,3 +1,4 @@
+import { serviceLab } from './service-labs.js'
 import { drawCCNA } from '../../seeds/ccna.js'
 import { puzzle } from './puzzles.js'
 import { randomInt } from 'node:crypto'
@@ -84,6 +85,7 @@ export async function generate(game) {
     image: game.image,
     variation: pick(game.variations) || '',
   }
+  if (['h7', 'h8', 'h9'].includes(id)) return serviceLab(view, shuffle)
   let key = {}
   function pairs(rows, limit = rows.length) {
     const selected = take(rows, limit)
@@ -326,47 +328,6 @@ export async function generate(game) {
     case 'n15':
       view.prefix = prefix
       view.brief = prefix + '0/24 • Gateway .1 • Printer .50 • PCs .10 through .99 except .50'
-      break
-    case 'h7': {
-      const specs = take(modules, 5)
-      view.items = specs.map((s, i) => {
-        key[i] = s
-        const [gen, form] = s.split(' ')
-        return (form === 'DIMM' ? 'Desktop' : 'Notebook') + ' • ' + gen + ' • ' + s.split(' • ')[2]
-      })
-      view.choices = shuffle(modules)
-      break
-    }
-    case 'h8': {
-      const rows = shuffle([
-        ['3.5″ HDD', '3.5″ bay'],
-        ['2.5″ SATA SSD', '2.5″ bay'],
-        ['M.2 SATA SSD', 'M.2 SATA socket'],
-        ['M.2 NVMe SSD', 'M.2 PCIe socket'],
-        ['DVD writer', '5.25″ bay'],
-      ])
-      fields(
-        rows.flatMap(([name, slot]) => [
-          [name, slot, ...rows.map((r) => r[1])],
-          [
-            'Cable set',
-            slot.startsWith('M.2') ? 'None' : 'SATA data + power',
-            'None',
-            'SATA data + power',
-            'Power only',
-          ],
-        ]),
-      )
-      break
-    }
-    case 'h9':
-      pairs([
-        ['ATX 24-pin', 'Motherboard'],
-        ['EPS 4+4-pin', 'CPU power'],
-        ['PCIe 6+2-pin', 'Graphics card'],
-        ['SATA 15-pin', 'SATA SSD'],
-        ['Molex 4-pin', 'Legacy optical drive'],
-      ])
       break
     case 'h10': {
       const ram = pick(['DDR4', 'DDR5'])

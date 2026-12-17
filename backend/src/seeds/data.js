@@ -74,6 +74,15 @@ export async function seed(test = false) {
           { $set: { name: syllabus[i][0], instructions: syllabus[i][1] } }),
       ))
     }
+    if (_id === 'hardware') {
+      // Replace the retired default games in place so existing IDs, scores and
+      // already-assigned challenge snapshots remain intact.
+      await Promise.all(['RAM Challenge', 'Storage Master', 'Power Connection Challenge'].map((name, i) =>
+        db.Game.updateOne({ _id: 'h' + (i + 7), name }, {
+          $set: { name: syllabus[21 + i][0], instructions: syllabus[21 + i][1] }
+        }),
+      ))
+    }
     // Apply the requested timing to existing seeded levels as well as new databases.
     await Promise.all([40, 30, 15].map((minutes, i) => db.Level.updateOne({ _id: _id[0] + (i + 1) }, { $set: { minutes } })))
     const bank = t ? hardware : networking

@@ -84,12 +84,9 @@ export const syllabus = [
     'Motherboard Puzzle',
     'Inspect the mainboard. Move each label to a numbered hotspot or select the label and its target.',
   ],
-  ['RAM Challenge', 'Read each memory specification. Seat one compatible module in each system.'],
-  ['Storage Master', 'Choose the bay or slot and cable set required by each drive.'],
-  [
-    'Power Connection Challenge',
-    'Route the power supply leads into the correct sockets. Check keying and pin counts.',
-  ],
+  ['PC Maintenance Lab', 'Arrange the five service steps in the correct order for each work order. Tap a step to put it on the checklist; tap a placed step to remove it.'],
+  ['Windows Installation Simulator', 'Complete the virtual clean-install job from preparation to first login. Read the customer requirements and choose three settings on each screen. Nothing changes on your real PC.'],
+  ['Device Manager Lab', 'Inspect five device reports. Select the affected device, choose the correct repair, identify the expected status and choose a functional test. All changes are simulated.'],
   [
     'Virtual PC Assembly',
     'Fit compatible parts to the open case with power off. Inspect the machine and start it to check POST.',

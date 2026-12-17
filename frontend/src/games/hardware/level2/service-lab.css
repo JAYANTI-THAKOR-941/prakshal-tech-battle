@@ -1,0 +1,41 @@
+.service-lab { display:grid; gap:16px; color:#15322b; min-width:0; }
+.service-top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px; background:#153f35; color:#fff; border-radius:12px; flex-wrap:wrap; }
+.service-title { display:flex; align-items:center; gap:12px; min-width:0; }
+.service-title small { color:#d2e9dd; }
+.service-title h3 { margin:0; font-size:1.04rem; color:white; }
+.service-top strong { font-size:13px; font-variant-numeric:tabular-nums; }
+.service-progress { width:100%; height:7px; accent-color:#419449; }
+.service-tabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:7px; }
+.service-tabs button { display:flex; flex-direction:column; align-items:flex-start; gap:7px; text-align:left; padding:11px; border:1px solid #d6e1d8; border-radius:9px; background:#fff; font-size:12px; color:#38534b; }
+.service-tabs button span { width:23px; height:23px; display:grid; place-items:center; border-radius:50%; background:#e9f0e9; color:#205d38; font-weight:700; }
+.service-tabs button[aria-current] { border-color:#4b9661; background:#eef7ed; color:#153f35; box-shadow:inset 0 -2px #4b9661; }
+.service-tabs button[aria-current] span { background:#237449; color:white; }
+.service-task-head { display:flex; align-items:center; gap:10px; padding:4px 0; }
+.service-task-head h3 { color:#15322b; font-size:1.08rem; margin:2px 0 0; }
+.service-task-head small { color:#637870; }
+.service-task-head > span { margin-left:auto; font-size:13px; color:#386445; font-weight:700; }
+.service-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.service-panel, .service-field { border:1px solid #dce6dd; background:#fff; border-radius:10px; padding:12px; min-width:0; }
+.service-panel h4, .service-field legend { color:#163b2e; font-size:14px; font-weight:700; }
+.service-hint { font-size:12px; color:#61756b; margin:5px 0 10px; }
+.service-choice, .service-slot { text-align:left; width:100%; display:flex; align-items:center; justify-content:space-between; gap:9px; line-height:1.4; background:#f7faf6; border:1px solid #dce6dd; border-radius:8px; padding:12px; font-size:13px; color:#223e35; margin-top:7px; overflow-wrap:anywhere; min-height:48px; }
+.service-choice:hover:not(:disabled), .service-choice.selected { border-color:#388f56; background:#e7f5e9; }
+.service-choice:disabled { opacity:.48; cursor:default; }
+.service-slot { justify-content:flex-start; border-style:dashed; background:#f3f6f2; color:#687b71; }
+.service-slot span { flex:0 0 24px; display:grid; place-items:center; height:24px; border-radius:5px; font-weight:700; background:#e1eae0; color:#416246; }
+.service-slot.filled { border-style:solid; border-color:#9bc5a1; background:#edf6eb; color:#163b2e; }
+.service-brief,.service-context { padding:14px; border-left:3px solid #5a9e66; border-radius:6px; background:#edf5e9; font-size:14px; line-height:1.6; }
+.service-context { display:flex; gap:12px; align-items:flex-start; }
+.service-context svg { flex:none; margin-top:4px; }
+.service-context h4 { margin:0 0 5px; }
+.service-context p { margin:0; }
+.service-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:15px; }
+.service-field legend { padding:0 5px; }
+.service-field .service-choice { justify-content:flex-start; }
+.service-radio { width:18px; height:18px; border:1px solid #a7b9ac; border-radius:50%; flex:0 0 18px; display:grid; place-items:center; background:white; }
+.selected .service-radio { background:#247445; border-color:#247445; color:white; }
+.device-workstation .service-context { background:#ecf3f5; border-color:#528292; color:#1a454f; }
+.service-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.service-footer span { color:#45674f; font-size:13px; flex:1; text-align:right; }
+.service-lab button:focus-visible { outline:2px solid #267442; outline-offset:2px; }
+@media(max-width:650px) { .service-columns { grid-template-columns:1fr; } .service-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); } .service-fields { grid-template-columns:1fr; } }
