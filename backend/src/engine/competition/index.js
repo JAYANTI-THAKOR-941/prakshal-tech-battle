@@ -1,0 +1,199 @@
+import { Enrollment, activeEvent, Competition, Level, Game, Leaderboard } from '../../models/index.js'
+import { generate } from '../validation/challenges.js'
+import { grade, ranked, qualify } from '../scoring/index.js'
+import { ensure } from '../../utils/http.js'
+export const playable = (e) =>
+  !e.published &&
+  !e.publishing &&
+  (e.status === 'open' || (e.status === 'scheduled' && Date.now() >= e.start)) &&
+  Date.now() < e.end
+export const current = (user, event) =>
+  Enrollment.findOne({ studentId: user._id, eventId: event._id, current: true })
+export const level = (a) => a?.progress.levels.at(-1)
+export const game = (a) => level(a)?.games.find((g) => g.status === 'playing')
+export const visible = (a) => {
+  if (!a) return null
+  const obj = a.toObject()
+  for (const l of obj.progress.levels)
+    for (const g of l.games) {
+      if (g.status === 'playing') g.challenge = g.assignedChallenge.view
+      else delete g.savedState
+      delete g.assignedChallenge
+      delete g.submittedAnswers
+    }
+  return { ...obj, serverTime: Date.now() }
+}
+export async function enroll(user, competitionId) {
+  const event = await activeEvent()
+  ensure(
+    event.registration &&
+      !event.published &&
+      !event.publishing &&
+      !['closed', 'archived'].includes(event.status),
+    'Enrollment is closed',
+    409,
+  )
+  ensure(await Competition.exists({ _id: competitionId, enabled: true }), 'Competition unavailable')
+  const existing = await current(user, event)
+  ensure(!existing?.isLocked, 'Competition locked for this event', 409)
+  if (existing) {
+    existing.competitionId = competitionId
+    existing.selectedAt = new Date()
+    return existing.save()
+  }
+  const last = await Enrollment.findOne({ studentId: user._id, eventId: event._id }).sort(
+    '-attemptNumber',
+  )
+  return Enrollment.create({
+    studentId: user._id,
+    eventId: event._id,
+    competitionId,
+    current: true,
+    status: 'ready',
+    selectedAt: new Date(),
+    isLocked: false,
+    attemptNumber: (last?.attemptNumber || 0) + 1,
+    progress: { levels: [], totalScore: 0, totalTime: 0 },
+  })
+}
+export async function start(user, id) {
+  const event = await activeEvent()
+  ensure(playable(event), 'This event is not open', 409)
+  const a = await current(user, event)
+  ensure(a && ['ready', 'qualified'].includes(a.status), 'No available level', 409)
+  const l = await Level.findOne({
+    _id: id,
+    competitionId: a.competitionId,
+    number: a.progress.levels.length + 1,
+  })
+  ensure(l && (await Competition.exists({ _id: a.competitionId, enabled: true })), 'Level locked', 403)
+  const games = await Game.find({ levelId: id, enabled: true }).sort('order')
+  ensure(
+    games.length && games.reduce((s, g) => s + g.marks, 0) >= l.pass,
+    'Ask the administrator to check level marks',
+  )
+  const assigned = await Promise.all(
+    games.map(async (g, i) => ({
+      gameId: g._id,
+      name: g.name,
+      assignedChallenge: await generate(g),
+      maximumScore: g.marks,
+      score: 0,
+      status: i ? 'waiting' : 'playing',
+      savedState: {},
+      rev: 0,
+    })),
+  )
+  const now = new Date()
+  assigned[0].startedAt = now
+  a.startedAt ||= now
+  a.isLocked = true
+  a.status = 'playing'
+  a.deadline = new Date(+now + l.minutes * 60000)
+  a.progress.levels.push({
+    levelId: id,
+    number: l.number,
+    name: l.name,
+    pass: l.pass,
+    startedAt: now,
+    deadline: a.deadline,
+    status: 'playing',
+    score: 0,
+    games: assigned,
+  })
+  if (!a.slot && event.capacity) {
+    const slots = new Set(await Enrollment.distinct('slot', { eventId: event._id, current: true }))
+    const free = Array.from({ length: event.capacity }, (_, i) => i + 1).filter((i) => !slots.has(i))
+    while (free.length) {
+      a.slot = free.splice(Math.floor(Math.random() * free.length), 1)[0]
+      try {
+        return await a.save()
+      } catch (e) {
+        if (!e.keyPattern?.slot) throw e
+      }
+    }
+    ensure(false, 'Event capacity reached', 409)
+  }
+  return a.save()
+}
+export function finish(a, timeout = false, early = false) {
+  const l = level(a),
+    g = game(a),
+    at = timeout ? a.deadline : new Date()
+  g.score = grade(g.assignedChallenge, g.savedState || {}, g.maximumScore)
+  g.submittedAnswers = g.savedState
+  g.submittedAt = at
+  g.status = 'submitted'
+  l.score += g.score
+  a.progress.totalScore += g.score
+  const next = l.games.find((x) => x.status === 'waiting')
+  if (next && !timeout && !early) {
+    next.status = 'playing'
+    next.startedAt = at
+    return
+  }
+  for (const t of l.games) if (t.status === 'waiting') t.status = 'skipped'
+  l.submittedAt = at
+  l.timedOut = timeout
+  a.deadline = undefined
+  a.progress.totalTime += Math.max(0, at - l.startedAt)
+  const passed = qualify(l.score, l.pass)
+  l.status = passed ? 'qualified' : 'failed'
+  a.status = passed ? (l.number === 3 ? 'winner' : 'qualified') : 'eliminated'
+  if (a.status !== 'qualified') {
+    a.completedAt = at
+    a.result = {
+      ...Object.fromEntries(a.progress.levels.map((t) => ['level' + t.number + 'Score', t.score])),
+      totalScore: a.progress.totalScore,
+      totalTime: a.progress.totalTime,
+      qualificationStatus: a.status,
+      isWinner: a.status === 'winner',
+      isPublished: false,
+      completedAt: at,
+    }
+  }
+}
+export async function expire(a) {
+  if (a?.status === 'playing' && a.deadline <= new Date()) {
+    finish(a, true)
+    try {
+      await a.save()
+    } catch (e) {
+      if (e.name === 'VersionError') return Enrollment.findById(a._id)
+      throw e
+    }
+  }
+  return a
+}
+export async function sweep(changed) {
+  const due = await Enrollment.find({
+    current: true,
+    status: 'playing',
+    deadline: { $lte: new Date() },
+  }).limit(250)
+  await Promise.allSettled(due.map((a) => expire(a)))
+  if (due.length) changed()
+}
+export async function board(event, id, official = false) {
+  if (official && !event.published) return []
+  const rows = await Leaderboard(event._id, id)
+  const entries = rows
+    .filter((a) => !official || (a.result?.isPublished && a.result.isWinner))
+    .map((a) => ({
+      id: a._id,
+      name: official ? a.result.displayName : a.studentId.fullName,
+      competitionId: id,
+      level: a.progress.levels.length,
+      totalScore: a.progress.totalScore,
+      totalTime:
+        a.progress.totalTime +
+        (a.status === 'playing'
+          ? Math.max(0, Math.min(Date.now(), +a.deadline) - level(a).startedAt)
+          : 0),
+      status: a.status,
+      rank: a.result?.rank,
+    }))
+  return official
+    ? entries.sort((a, b) => a.rank - b.rank)
+    : ranked(entries.sort((a, b) => b.totalScore - a.totalScore || a.totalTime - b.totalTime))
+}

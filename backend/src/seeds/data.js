@@ -1,0 +1,127 @@
+import * as db from '../models/index.js'
+import { env, prod } from '../config/database.js'
+import bcrypt from 'bcrypt'
+import { tracks, syllabus, hardware, networking } from './curriculum.js'
+import { scenarios } from './scenarios.js'
+import mongoose from 'mongoose'
+export async function seed(test = false) {
+  await Promise.all(Object.values(mongoose.models).map((m) => m.init()))
+  async function insert(model, items, id = '_id') {
+    await model.bulkWrite(
+      items.map((data) => ({
+        updateOne: {
+          filter: { [id]: data[id] },
+          update: { $setOnInsert: data },
+          upsert: true,
+          timestamps: false,
+        },
+      })),
+    )
+  }
+  const names = (m, s) =>
+    insert(
+      m,
+      s.split('|').map((name) => ({ name })),
+      'name',
+    )
+  await names(db.Course, 'Computer Hardware|Hardware and Networking|CCNA|Cyber Security|Other')
+  await names(db.Batch, 'Morning|Afternoon|Evening')
+  for (const [t, [_id, name, tagline, description, levels]] of tracks.entries()) {
+    await insert(db.Competition, [{ _id, name, tagline, description, enabled: true }])
+    await insert(
+      db.Level,
+      levels.map((name, i) => ({
+        _id: _id[0] + (i + 1),
+        competitionId: _id,
+        name,
+        number: i + 1,
+        pass: [60, 70, 75][i],
+        minutes: [10, 15, 20][i],
+        difficulty: ['Easy', 'Medium', 'Hard'][i],
+      })),
+    )
+    await insert(
+      db.Game,
+      syllabus
+        .slice(15 * t, 15 * t + 15)
+        .map(([name, instructions], i) => ({
+          _id: _id[0] + (i + 1),
+          name,
+          instructions,
+          enabled: true,
+          levelId: _id[0] + Math.ceil((i + 1) / 5),
+          order: i + 1,
+          marks: (t
+            ? [20, 20, 20, 20, 20, 20, 15, 15, 20, 30, 15, 20, 20, 15, 30]
+            : [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 15, 20, 15, 30])[i],
+          variations: [],
+        })),
+    )
+    const bank = t ? hardware : networking
+    await insert(
+      db.Question,
+      bank.flatMap(([term, meaning], i) =>
+        [0, 1].map((reverse) => ({
+          category: _id,
+          difficulty: ['Easy', 'Medium', 'Hard'][i % 3],
+          prompt: reverse
+            ? 'Which statement describes ' + term + '?'
+            : 'Which term fits this clue? It ' + meaning + '.',
+          options: [0, 3, 8, 17].map((offset) => bank[(i + offset) % bank.length][reverse]),
+          answer: bank[i][reverse],
+        })),
+      ),
+      'prompt',
+    )
+  }
+  await insert(db.Scenario, scenarios, 'symptom')
+  if (!(await db.Settings.exists({ _id: 'site' }))) {
+    const event = await db.Event.create({
+      name: 'Prakshal Tech Battle',
+      year: 2026,
+      start: new Date(Date.now() + (prod ? 7 * 86400000 : -3600000)),
+      end: new Date(Date.now() + 30 * 86400000),
+      registration: !prod,
+      status: prod ? 'scheduled' : 'open',
+      capacity: 0,
+      participation: true,
+      published: false,
+    })
+    await db.Settings.create({
+      _id: 'site',
+      eventId: event._id,
+      phone: '+91 9375753939',
+      address: 'Prakshal IT Academy, Gandhinagar',
+    })
+  }
+  async function account(email, password, role, fullName, rollNumber) {
+    if (!password || !email || (await db.User.exists({ email }))) return
+    if (password.length < 12) throw Error('Seed account passwords must have 12 or more characters')
+    await db.User.create({
+      email,
+      passwordHash: await bcrypt.hash(password, 12),
+      role,
+      fullName,
+      rollNumber,
+      course: 'CCNA',
+      batch: 'Morning',
+    })
+  }
+  if (!test)
+    await account(
+      env.ADMIN_EMAIL,
+      env.ADMIN_PASSWORD,
+      'admin',
+      env.ADMIN_NAME || 'Academy Admin',
+      'ADMIN',
+    )
+  if (!test && !prod)
+    for (let i = 1; i <= 2; i++)
+      await account(
+        'demo' + i + '@example.test',
+        env.DEMO_PASSWORD,
+        'student',
+        'Lab Student ' + i,
+        'DEMO' + i,
+      )
+}
