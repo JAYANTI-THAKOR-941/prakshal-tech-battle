@@ -171,7 +171,7 @@ function Journey({ a, detail }) {
   const { site, user } = store(),
     go = useNavigate(),
     [busy, set] = useState(false)
-  const levels = site.levels.filter((l) => l.competitionId === a.competitionId)
+  const levels = site.levels.filter((l) => l.competitionId === a.competitionId).sort((a, b) => a.number - b.number)
   const c = site.competitions.find((c) => c._id === a.competitionId)
   const { progress: p, status } = a,
     last = p.levels.at(-1),
@@ -179,9 +179,11 @@ function Journey({ a, detail }) {
     winner = status === 'winner'
   const total = site.games.filter((g) => levels.some((l) => l._id === g.levelId)).length
   const done = p.levels.flatMap((l) => l.games).filter((g) => g.status === 'submitted').length
-  const next = levels[p.levels.length]
+  const next = levels.find((l) => l.number === (last?.number || 0) + 1)
+  const canStart = ['ready', 'qualified'].includes(status) && !!next
   async function start() {
     if (playing) return go('/arena')
+    if (!canStart) return
     set(true)
     try {
       await http.post('/levels/' + next._id + '/start')
@@ -211,7 +213,7 @@ function Journey({ a, detail }) {
                 : playing
                   ? 'Level ' + last.number + ' in progress'
                   : last
-                    ? 'Level qualified • ' + next.name + ' unlocked'
+                    ? next ? 'Level qualified • ' + next.name + ' unlocked' : 'Next level unavailable. Please refresh or contact the administrator.'
                     : 'Starting Level 1 locks your choice. The timer continues if you leave.'}
           </p>
           <div className="row flex-wrap mt-5">
@@ -228,13 +230,13 @@ function Journey({ a, detail }) {
               <button
                 className="btn"
                 onClick={start}
-                disabled={busy || (!playing && (!site.open || !c.enabled))}
+                disabled={busy || (!playing && (!canStart || !site.open || !c.enabled))}
               >
                 <Play size={16} />
                 {playing
                   ? 'Resume Competition'
                   : last
-                    ? 'Start Level ' + next.number
+                    ? next ? 'Start Level ' + next.number : 'Next level unavailable'
                     : 'Start Competition'}
               </button>
             )}
@@ -265,8 +267,8 @@ function Journey({ a, detail }) {
         <progress max="100" value={pct} />
         <div className="journey">
           {levels.map((l, i) => {
-            const attempt = p.levels[i],
-              locked = !attempt && (i !== p.levels.length || a.result),
+            const attempt = p.levels.find((entry) => entry.number === l.number),
+              locked = !attempt && (!canStart || next?._id !== l._id || a.result),
               Icon = locked ? LockKeyhole : attempt?.status === 'qualified' ? CircleCheck : Gamepad2
             return (
               <details key={l._id}>
