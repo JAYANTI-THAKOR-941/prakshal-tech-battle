@@ -119,6 +119,10 @@ export function check({ view: v, key }, s = {}) {
     ]
   }
   return Object.entries(key).map(([k, a]) => {
+    if ((id === 'n13' || id === 'h14') && /^\d+$/.test(k)) {
+      const width = v.fields.length / v.tickets.length
+      if (Number(k) % width === width - 1 && !s['apply' + Math.floor(Number(k) / width)]) return false
+    }
     if (id === 'n11' && k === '0') {
       const n = host(s[k], v.prefix)
       return n >= 10 && n <= 254

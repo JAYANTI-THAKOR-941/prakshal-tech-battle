@@ -36,15 +36,47 @@ function Ram({ v, s, set }) {
   )
 }
 function Storage({ v, s, set }) {
+  const [drive, pick] = useState(0)
+  const ids = [0, 2, 4, 6, 8]
+  function install(i, slot) {
+    const next = { ...s, [i]: slot }
+    for (const j of ids)
+      if (i !== j && s[j] === slot) {
+        delete next[j]
+        delete next[j + 1]
+      }
+    set(next)
+    pick(i)
+  }
   return (
-    <div className="stack">
-      {[0, 2, 4, 6, 8].map((i) => (
-        <div className="drive row" key={i}>
-          <Picture num={v.fields[i][0].includes('HDD') ? 3 : 4} />
-          <Fields {...{ v, s, set }} indices={[i, i + 1]} />
-        </div>
-      ))}
-    </div>
+    <Workspace assign={install}>
+      <h4>Drive inventory</h4>
+      <div className="options my-4">
+        {ids.map((i) => (
+          <Drag key={i} id={i} active={drive === i} onClick={() => pick(i)}>
+            {v.fields[i][0]} {s[i] ? '✓' : ''}
+          </Drag>
+        ))}
+      </div>
+      <div className="storageBays">
+        {v.fields[0][1].map((slot) => {
+          const i = ids.find((k) => s[k] === slot)
+          return (
+            <div className="bay" key={slot}>
+              <Drop id={slot} onClick={() => install(drive, slot)}>
+                <b>{slot}</b>
+                {i === undefined ? 'Empty' : v.fields[i][0]}
+              </Drop>
+              {i !== undefined ? (
+                <Fields {...{ v, s, set }} indices={[i + 1]} />
+              ) : (
+                <small>Drop a drive here</small>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </Workspace>
   )
 }
 function Fit({ v, s, set }) {

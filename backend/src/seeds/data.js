@@ -42,20 +42,18 @@ export async function seed(test = false) {
     )
     await insert(
       db.Game,
-      syllabus
-        .slice(15 * t, 15 * t + 15)
-        .map(([name, instructions], i) => ({
-          _id: _id[0] + (i + 1),
-          name,
-          instructions,
-          enabled: true,
-          levelId: _id[0] + Math.ceil((i + 1) / 5),
-          order: i + 1,
-          marks: (t
-            ? [20, 20, 20, 20, 20, 20, 15, 15, 20, 30, 15, 20, 20, 15, 30]
-            : [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 15, 20, 15, 30])[i],
-          variations: [],
-        })),
+      syllabus.slice(15 * t, 15 * t + 15).map(([name, instructions], i) => ({
+        _id: _id[0] + (i + 1),
+        name,
+        instructions,
+        enabled: true,
+        levelId: _id[0] + Math.ceil((i + 1) / 5),
+        order: i + 1,
+        marks: (t
+          ? [20, 20, 20, 20, 20, 20, 15, 15, 20, 30, 15, 20, 20, 15, 30]
+          : [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 15, 20, 15, 30])[i],
+        variations: [],
+      })),
     )
     const bank = t ? hardware : networking
     await insert(
@@ -76,36 +74,58 @@ export async function seed(test = false) {
   }
   await insert(db.Scenario, scenarios, 'symptom')
   if (!(await db.Settings.exists({ _id: 'site' }))) {
-    const event = await db.Event.create({
-      name: 'Prakshal Tech Battle',
-      year: 2026,
-      start: new Date(Date.now() + (prod ? 7 * 86400000 : -3600000)),
-      end: new Date(Date.now() + 30 * 86400000),
-      registration: !prod,
-      status: prod ? 'scheduled' : 'open',
-      capacity: 0,
-      participation: true,
-      published: false,
-    })
-    await db.Settings.create({
-      _id: 'site',
-      eventId: event._id,
-      phone: '+91 9375753939',
-      address: 'Prakshal IT Academy, Gandhinagar',
-    })
+    // Concurrent first starts use the same bootstrap event and site record.
+    const initialEventId = new mongoose.Types.ObjectId('505442000000000000002026')
+    const event = await db.Event.findByIdAndUpdate(
+      initialEventId,
+      {
+        $setOnInsert: {
+          name: 'Prakshal Tech Battle',
+          year: 2026,
+          start: new Date(Date.now() + (prod ? 7 * 86400000 : -3600000)),
+          end: new Date(Date.now() + 30 * 86400000),
+          registration: !prod,
+          status: prod ? 'scheduled' : 'open',
+          capacity: 0,
+          participation: true,
+          published: false,
+        },
+      },
+      { upsert: true, returnDocument: 'after' },
+    )
+    await db.Settings.updateOne(
+      { _id: 'site' },
+      {
+        $setOnInsert: {
+          eventId: event._id,
+          phone: '+91 9375753939',
+          address: 'Prakshal IT Academy, Gandhinagar',
+        },
+      },
+      { upsert: true },
+    )
   }
   async function account(email, password, role, fullName, rollNumber) {
     if (!password || !email || (await db.User.exists({ email }))) return
-    if (password.length < 12) throw Error('Seed account passwords must have 12 or more characters')
-    await db.User.create({
-      email,
-      passwordHash: await bcrypt.hash(password, 12),
-      role,
-      fullName,
-      rollNumber,
-      course: 'CCNA',
-      batch: 'Morning',
-    })
+    if (password.length < (prod ? 12 : 8) || Buffer.byteLength(password) > 72)
+      throw Error(
+        'Seed account passwords require 8 characters locally, 12 in production and at most 72 bytes',
+      )
+    await db.User.updateOne(
+      { email },
+      {
+        $setOnInsert: {
+          email,
+          passwordHash: await bcrypt.hash(password, 12),
+          role,
+          fullName,
+          rollNumber,
+          course: 'CCNA',
+          batch: 'Morning',
+        },
+      },
+      { upsert: true },
+    )
   }
   if (!test)
     await account(

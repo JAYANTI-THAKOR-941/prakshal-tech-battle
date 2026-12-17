@@ -157,6 +157,34 @@
 .flat {
   border-bottom: 5px solid #d8b268;
 }
+.storageBays {
+  display: grid;
+  gap: 10px;
+}
+.bay {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #eef4f3;
+}
+.bay .drop {
+  display: grid;
+  border: 2px inset #cedad8;
+  border-radius: 6px;
+  background: #1e3637;
+  color: white;
+  padding: 10px;
+}
+.bay .drop:hover {
+  background: #31554f;
+  color: white;
+}
+.bay .field {
+  grid-template-columns: 1fr;
+}
 .bins {
   margin-top: 24px;
   display: grid;

@@ -25,6 +25,7 @@ export default function Game(props) {
     }[v.id] || (v.id.startsWith('n') ? Network : Hardware)
   return (
     <div className="game">
+      {v.variation && <p className="mb-3">{v.variation}</p>}
       {v.brief && <div className="brief">{v.brief}</div>}
       <Suspense fallback={<Loading />}>
         <Component {...props} />

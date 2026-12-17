@@ -81,11 +81,11 @@ function Result({ attempt: a, previous, proceed }) {
     </div>
   )
 }
-function Play({ initial, done }) {
+function Play({ initial, done, offset }) {
   const l = initial.progress.levels.at(-1),
     g = current(initial),
     v = g.challenge
-  const [offset] = useState(() => initial.serverTime - Date.now())
+
   const time = useNow(),
     remaining = Math.max(0, new Date(l.deadline) - time - offset)
   const key = 'pending-' + g._id
@@ -158,7 +158,7 @@ function Play({ initial, done }) {
     window.addEventListener('online', retry)
     return () => {
       clearTimeout(timer.current)
-      retry()
+      if (!locked.current) retry()
       document.removeEventListener('visibilitychange', visibility)
       window.removeEventListener('online', retry)
     }
@@ -280,6 +280,8 @@ export default function Arena() {
   const [next, update] = useState(),
     [last, show] = useState(null)
   const a = next || attempt
+  const offset = useRef(null)
+  if (a && offset.current === null) offset.current = a.serverTime - Date.now()
   if (err) return <Empty>{err}</Empty>
   if (attempt === undefined) return <Loading />
   if (!a || (!current(a) && !last))
@@ -299,7 +301,9 @@ export default function Arena() {
     <Play
       key={current(a)._id}
       initial={a}
+      offset={offset.current}
       done={(fresh, id) => {
+        offset.current = fresh.serverTime - Date.now()
         update(fresh)
         show(id)
       }}

@@ -11,8 +11,7 @@ export default function Network(props) {
   if (Component) return <Component {...props} />
   const wifi = v.id === 'n14'
   const ready = v.fields.every((_, i) => s[i])
-  const connected =
-    wifi && v.fields.every((_, i) => v.brief.includes(' ' + s[i] + ' ') || (i === 3 && s[i] === 'On'))
+  const connected = wifi && v.fields.every((_, i) => s[i] === v.brief.split(' • ')[1].split(' / ')[i])
   const host = Number(s[0]?.slice(v.prefix?.length))
   const valid =
     !wifi &&

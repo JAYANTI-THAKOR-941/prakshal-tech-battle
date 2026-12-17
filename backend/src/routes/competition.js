@@ -108,10 +108,11 @@ router.get('/certificates/:id/download', auth, async (req, res) => {
     ...(req.user.role === 'admin' ? {} : { studentId: req.user.id, status: 'published' }),
   })
   ensure(c, 'Certificate unavailable', 404)
-  res
-    .type('pdf')
-    .attachment(c.certificateId + '.pdf')
-    .send(await pdf(c))
+  res.type('pdf')
+  if (req.user.role === 'admin' && req.query.download !== '1')
+    res.set('Content-Disposition', 'inline; filename="' + c.certificateId + '.pdf"')
+  else res.attachment(c.certificateId + '.pdf')
+  res.send(await pdf(c))
 })
 router.get('/students/results', ...student, async (req, res) => {
   const attempts = await db.Enrollment.find({ studentId: req.user.id })
@@ -156,14 +157,19 @@ router.get('/levels/:id/result', ...student, async (req, res) => {
   ensure(l, 'Level unavailable', 404)
   res.json(l)
 })
+function validWorkspace(value, depth = 0) {
+  if (depth > 10) return false
+  if (value == null || typeof value !== 'object') return true
+  return Object.entries(value).every(
+    ([key, child]) =>
+      /^[a-zA-Z0-9_-]{1,64}$/.test(key) &&
+      !['__proto__', 'constructor', 'prototype'].includes(key) &&
+      validWorkspace(child, depth + 1),
+  )
+}
 const stateSchema = z
   .record(z.string(), z.unknown())
-  .refine(
-    (x) =>
-      JSON.stringify(x).length < 32000 &&
-      !/"(?:[^"]*\.|\$|__proto__"|constructor"|prototype")/.test(JSON.stringify(Object.keys(x))),
-    'Invalid workspace',
-  )
+  .refine((x) => validWorkspace(x) && JSON.stringify(x).length < 32000, 'Invalid workspace')
 router.post(['/games/:id/:action', '/levels/:id/submit'], ...student, async (req, res) => {
   const { id, action } = req.params
   const early = !action
@@ -176,7 +182,7 @@ router.post(['/games/:id/:action', '/levels/:id/submit'], ...student, async (req
   }
   ensure(early || ['save-progress', 'submit', 'test'].includes(action), 'Unknown action', 404)
   const b = z
-    .object({ attemptId: str, rev: z.number().int().nonnegative(), state: stateSchema })
+    .object({ attemptId: str, rev: z.number().int().nonnegative().max(1000000), state: stateSchema })
     .parse(req.body)
   if (
     a.progress.levels.some((l) =>
@@ -194,11 +200,31 @@ router.post(['/games/:id/:action', '/levels/:id/submit'], ...student, async (req
     'Game locked or expired',
     409,
   )
-  ensure(b.rev >= g.rev, 'Newer progress exists on the server', 409)
+  ensure(
+    b.rev >= g.rev &&
+      (b.rev > g.rev ||
+        JSON.stringify(b.state) === JSON.stringify(g.savedState ?? {}) ||
+        action === 'test'),
+    'Newer progress exists on the server',
+    409,
+  )
   if (action === 'test') {
-    ensure(['n6', 'n8', 'n14', 'n15', 'h10', 'h15', 'h5'].includes(id), 'Test unavailable', 403)
+    ensure(
+      ['n6', 'n8', 'n14', 'n15', 'h10', 'h15', 'h5', 'h14', 'n13'].includes(id),
+      'Test unavailable',
+      403,
+    )
     const result = check(g.assignedChallenge, b.state)
-    return res.json({ ok: result.every(Boolean), ...(id === 'n6' && { leds: result.slice(0, 16) }) })
+    const { view, key } = g.assignedChallenge
+    const tickets = view.tickets?.map((_, i) => {
+      const size = view.fields.length / view.tickets.length
+      return Array.from({ length: size }, (_, j) => i * size + j).every((k) => b.state[k] === key[k])
+    })
+    return res.json({
+      tickets,
+      ok: result.every(Boolean),
+      ...(id === 'n6' && { leds: result.slice(0, 16) }),
+    })
   }
   g.savedState = b.state
   g.rev = b.rev

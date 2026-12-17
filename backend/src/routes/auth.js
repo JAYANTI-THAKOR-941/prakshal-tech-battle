@@ -42,6 +42,7 @@ router.post('/auth/register', guard, async (req, res) => {
     .parse(req.body)
   ensure(b.password === b.confirmPassword, 'Passwords must match')
   ensure((await activeEvent()).registration, 'Registration closed', 409)
+  ensure(b.rollNumber !== 'ADMIN', 'This roll number is reserved', 409)
   await options(b)
   const u = await User.create({
     ...b,

@@ -498,6 +498,31 @@ small {
     stroke-dashoffset: -556;
   }
 }
+.orbit {
+  position: relative;
+  aspect-ratio: 1.5;
+  cursor: grab;
+}
+.art .inspectModel {
+  position: absolute;
+  bottom: -4%;
+  right: 8%;
+  width: 36px;
+  height: 36px;
+  backdrop-filter: blur(4px);
+  background: #ffffffae;
+  border: 1px solid #c1dcac;
+  color: #3b7629;
+  box-shadow: 0 2px 7px #23492012;
+  border-radius: 50%;
+}
+.art .inspectModel:hover {
+  transform: scale(1.12);
+  background: white;
+}
+.art .inspectModel svg {
+  width: 19px;
+}
 .plus {
   position: absolute;
   font-style: normal;
@@ -1082,7 +1107,32 @@ dialog::backdrop {
   .heroMain .art {
     width: 108%;
   }
-  .art .plus {
+  .art .orbit {
+    position: relative;
+    aspect-ratio: 1.5;
+    cursor: grab;
+  }
+  .art .inspectModel {
+    position: absolute;
+    bottom: -4%;
+    right: 8%;
+    width: 36px;
+    height: 36px;
+    backdrop-filter: blur(4px);
+    background: #ffffffae;
+    border: 1px solid #c1dcac;
+    color: #3b7629;
+    box-shadow: 0 2px 7px #23492012;
+    border-radius: 50%;
+  }
+  .art .inspectModel:hover {
+    transform: scale(1.12);
+    background: white;
+  }
+  .art .inspectModel svg {
+    width: 19px;
+  }
+  .plus {
     font-size: 17px;
   }
   .copy h1 {

@@ -103,7 +103,13 @@ export function Identify({ v, s, set }) {
     <>
       <div className="options">
         {v.items.map((x, i) => (
-          <button key={i} className={index === i ? 'active' : ''} onClick={() => select(i)}>
+          <button
+            key={i}
+            className={index === i ? 'active' : ''}
+            onClick={() => {
+              select(i)
+            }}
+          >
             {i + 1}. {x} {s[i] !== undefined ? '✓' : ''}
           </button>
         ))}
@@ -387,15 +393,36 @@ export function Rapid({ v, s, set, remaining }) {
     </div>
   )
 }
-export function Tickets({ v, s, set }) {
+export function Tickets({ v, s, set, test }) {
   const [index, select] = useState(0)
+  const [feedback, report] = useState('')
   const ticket = v.tickets[index],
     len = v.fields.length / v.tickets.length
+  const applied = 'apply' + index
+  async function repair() {
+    const next = { ...s, [applied]: true }
+    set(next)
+    try {
+      const response = await test(next)
+      report(
+        response.tickets?.[index] ? 'Service test passed' : 'Fault persists • review the service report',
+      )
+    } catch (e) {
+      report(e.message)
+    }
+  }
   return (
     <div className="stack">
       <div className="tabs">
         {v.tickets.map((t, i) => (
-          <button key={i} className={index === i ? 'active' : ''} onClick={() => select(i)}>
+          <button
+            key={i}
+            className={index === i ? 'active' : ''}
+            onClick={() => {
+              select(i)
+              report('')
+            }}
+          >
             Ticket {i + 1} {s[i * len + len - 1] && '✓'}
           </button>
         ))}
@@ -417,9 +444,56 @@ export function Tickets({ v, s, set }) {
       {s['inspect' + index] && (
         <>
           <div className="brief">{ticket.evidence}</div>
-          <Fields {...{ v, s, set }} indices={Array.from({ length: len }, (_, j) => index * len + j)} />
+          {v.id === 'h14' && (
+            <>
+              <h4>Tool tray</h4>
+              <div className="options">
+                {v.fields[index * len][1].map((x) => (
+                  <button
+                    className={s[index * len] === x ? 'active' : ''}
+                    key={x}
+                    onClick={() => {
+                      report('')
+                      set({ ...s, [index * len]: x, [applied]: false })
+                    }}
+                  >
+                    {x}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          <Fields
+            v={v}
+            s={s}
+            set={(d) => {
+              report('')
+              set({ ...d, [applied]: false })
+            }}
+            indices={Array.from({ length: len }, (_, j) => index * len + j).slice(
+              v.id === 'h14' ? 1 : 0,
+            )}
+          />
+          {v.id !== 'h12' && (
+            <div className="row flex-wrap">
+              <button
+                className="btn small"
+                disabled={!Array.from({ length: len }, (_, j) => s[index * len + j]).every(Boolean)}
+                onClick={repair}
+              >
+                {v.id === 'h14' ? 'Perform repair & test' : 'Apply fix & retest link'}
+              </button>
+              <strong>{feedback}</strong>
+            </div>
+          )}
           {index < v.tickets.length - 1 && (
-            <button className="link row" onClick={() => select(index + 1)}>
+            <button
+              className="link row"
+              onClick={() => {
+                select(index + 1)
+                report('')
+              }}
+            >
               Next ticket <ChevronRight size={17} />
             </button>
           )}

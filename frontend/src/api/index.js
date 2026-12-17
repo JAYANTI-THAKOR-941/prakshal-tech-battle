@@ -48,6 +48,7 @@ export const store = create((set, get) => ({
   },
   update: async () => {
     const site = await http.get('/site')
+    site.clockOffset = site.now - Date.now()
     set({ site, failed: false, tick: get().tick + 1 })
   },
   init: async () => {

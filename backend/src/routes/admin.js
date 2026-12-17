@@ -326,6 +326,16 @@ admin.use(['/:name/:id', '/:name'], async (req, res, next) => {
     await doc.deleteOne()
   } else {
     const b = schema.parse(req.body)
+    if (name === 'events') {
+      ensure(!doc.publishing, 'Publication in progress', 409)
+      if (b.status === 'closed' || b.status === 'archived') b.registration = false
+      if (b.status === 'archived')
+        ensure(
+          !(await db.Enrollment.exists({ eventId: doc._id, current: true, status: 'playing' })),
+          'An active level is still in progress',
+          409,
+        )
+    }
     if (name === 'events' && doc.published)
       ensure(
         ['closed', 'archived'].includes(b.status) && !b.registration,

@@ -80,7 +80,7 @@ export async function generate(game) {
     name: game.name,
     instructions: game.instructions,
     image: game.image,
-    brief: pick(game.variations) || '',
+    variation: pick(game.variations) || '',
   }
   let key = {}
   function pairs(rows, limit = rows.length) {
@@ -309,7 +309,10 @@ export async function generate(game) {
           ]),
         ),
       )
-      selected.forEach((_, i) => (key['inspect' + i] = true))
+      selected.forEach((_, i) => {
+        key['inspect' + i] = true
+        if (id !== 'h12') key['apply' + i] = true
+      })
       break
     }
     case 'n14': {

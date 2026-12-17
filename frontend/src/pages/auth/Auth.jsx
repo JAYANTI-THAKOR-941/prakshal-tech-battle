@@ -12,12 +12,10 @@ const text = z.string().trim().min(1, 'Required'),
   email = z.email('Enter a valid email address'),
   password = z.string().min(8, 'Use at least 8 characters').max(72)
 const confirm = (s) =>
-  z
-    .object(s)
-    .refine((d) => d.confirmPassword === d.password, {
-      message: 'Passwords must match',
-      path: ['confirmPassword'],
-    })
+  z.object(s).refine((d) => d.confirmPassword === d.password, {
+    message: 'Passwords must match',
+    path: ['confirmPassword'],
+  })
 const schema = {
   register: confirm({
     fullName: text.min(2),

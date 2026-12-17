@@ -159,7 +159,7 @@ export async function expire(a) {
     try {
       await a.save()
     } catch (e) {
-      if (e.name === 'VersionError') return Enrollment.findById(a._id)
+      if (e.name === 'VersionError') return expire(await Enrollment.findById(a._id))
       throw e
     }
   }

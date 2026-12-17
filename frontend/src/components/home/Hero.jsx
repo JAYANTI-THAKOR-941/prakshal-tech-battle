@@ -1,11 +1,27 @@
-import { CalendarDays, ArrowRight, Play, CheckCircle2 } from 'lucide-react'
+import { CalendarDays, ArrowRight, Play, Box, Image } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { store, useNow, date } from '../../api'
-import { useRef } from 'react'
+import { useRef, lazy, Suspense, useState } from 'react'
+import { webgl } from '../../utils/webgl'
+import toast from 'react-hot-toast'
+const Showcase = lazy(() => import('../../simulations/Showcase'))
 export function Art() {
   const surface = useRef()
+  const [orbit, setOrbit] = useState(false)
+  const render = (
+    <img
+      src="/images/branding/battle.webp"
+      fetchPriority="high"
+      alt="Golden trophy on a motherboard with a gaming PC, router, switch and Ethernet cable"
+    />
+  )
   function move(e) {
-    if (document.documentElement.classList.contains('reduced')) return
+    if (
+      orbit ||
+      document.documentElement.classList.contains('reduced') ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return
     const b = surface.current.getBoundingClientRect()
     surface.current.style.setProperty('--rx', ((e.clientX - b.left) / b.width - 0.5) * 12 + 'deg')
     surface.current.style.setProperty('--ry', (0.5 - (e.clientY - b.top) / b.height) * 10 + 'deg')
@@ -47,13 +63,26 @@ export function Art() {
           <circle key={x} cx={x} cy={y} r="5" />
         ))}
       </svg>
-      <div className="model">
-        <img
-          src="/images/branding/battle.webp"
-          fetchPriority="high"
-          alt="Golden trophy on a motherboard with a gaming PC, router, switch and Ethernet cable"
-        />
-      </div>
+      {orbit ? (
+        <div className="orbit">
+          <Suspense fallback={render}>
+            <Showcase />
+          </Suspense>
+        </div>
+      ) : (
+        <div className="model">{render}</div>
+      )}
+      <button
+        className="icon inspectModel"
+        aria-label={orbit ? 'Show illustration' : 'Explore in 3D'}
+        title={orbit ? 'Show illustration' : 'Explore in 3D'}
+        onClick={() => {
+          if (!orbit && !webgl()) return toast('Lightweight view is active on this device')
+          setOrbit(!orbit)
+        }}
+      >
+        {orbit ? <Image /> : <Box />}
+      </button>
       <i className="plus p1">+</i>
       <i className="plus p2">+</i>
       <i className="plus p3">+</i>
@@ -61,8 +90,8 @@ export function Art() {
   )
 }
 export function Countdown() {
-  const { event: e, open } = store((s) => s.site)
-  const now = useNow(),
+  const { event: e, open, clockOffset } = store((s) => s.site)
+  const now = useNow() + (clockOffset || 0),
     end = open ? e.end : e.start
   const left = Math.max(0, Math.ceil((new Date(end) - now) / 1000))
   const active = open || (e.status === 'scheduled' && left)

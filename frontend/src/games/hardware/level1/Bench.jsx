@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
-import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-react'
+import { ZoomIn, ZoomOut } from 'lucide-react'
+import Mainboard from '../level2/Mainboard'
 import { Drag, Drop, Workspace, Picture } from '../../shared/Activities'
 import { duration } from '../../../api'
 const ports = ['usb', 'typec', 'hdmi', 'vga', 'dp', 'ps', 'jack', 'power']
@@ -69,7 +70,13 @@ export function Panel({ v, s, set }) {
         onPointerUp={() => (pan.current = null)}
         onPointerCancel={() => (pan.current = null)}
       >
-        <div className={port ? 'backplate' : 'mainboard'} style={{ width: scale * 100 + '%' }}>
+        <div
+          className={port ? 'backplate' : 'mainboard'}
+          style={{
+            width: port ? scale * 100 + '%' : 'min(' + scale * 100 + '%, ' + scale * 420 + 'px)',
+          }}
+        >
+          {!port && <Mainboard />}
           {(port ? ports : spots).map((x, n) => {
             const tagged = v.items.findIndex((_, i) => s[i] === n)
             return (

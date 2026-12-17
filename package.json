@@ -7,7 +7,7 @@
     "node": ">=22.14"
   },
   "scripts": {
-    "install:all": "npm install && npm install --prefix backend && npm install --prefix frontend",
+    "install:all": "npm ci && cd backend && npm ci && cd ../frontend && npm ci",
     "dev": "concurrently -k -n server,web \"npm run dev:backend\" \"npm run dev:frontend\"",
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
@@ -21,7 +21,6 @@
   "devDependencies": {
     "@playwright/test": "^1.56.0",
     "concurrently": "^9.2.1",
-    "prettier": "^3.6.2",
-    "sharp": "^0.34.4"
+    "prettier": "^3.6.2"
   }
 }

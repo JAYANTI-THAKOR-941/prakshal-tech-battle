@@ -8,9 +8,10 @@
 }
 .mainboard {
   position: relative;
+  min-width: 340px;
   aspect-ratio: 1;
   max-width: none;
-  background: url(/images/games/components.webp) 66.66667% 0/400% 400%;
+  background: #193d37;
   margin: auto;
 }
 .spot {
@@ -19,6 +20,14 @@
   display: grid;
   place-items: center;
   gap: 3px;
+}
+.mainboard .spot small {
+  position: absolute;
+  top: 100%;
+  width: max-content;
+  max-width: 105px;
+  z-index: 1;
+  pointer-events: none;
 }
 .mainboard .drop {
   border-radius: 50%;
@@ -302,7 +311,7 @@
 }
 @media (min-width: 1200px) {
   .mainboard {
-    max-width: 720px;
+    max-width: none;
   }
 }
 @media (max-width: 680px) {

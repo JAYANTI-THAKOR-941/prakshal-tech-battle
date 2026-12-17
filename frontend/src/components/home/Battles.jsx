@@ -134,7 +134,11 @@ export function Battles({ choose = false, only }) {
                       <ArrowRight size={17} />
                     </Link>
                   )}
-                  <button className="link row" onClick={() => show(net ? 'n6' : 'h10')}>
+                  <button
+                    disabled={!gs.some((g) => g._id === (net ? 'n6' : 'h10'))}
+                    className="link row"
+                    onClick={() => show(net ? 'n6' : 'h10')}
+                  >
                     <Play size={15} />
                     Game preview
                   </button>

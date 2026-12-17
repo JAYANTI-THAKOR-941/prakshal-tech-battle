@@ -4,18 +4,7 @@ import toast from 'react-hot-toast'
 import { Workspace, Drag, Drop } from '../../shared/Activities'
 import { Loading } from '../../../components/common/UI'
 const Case = lazy(() => import('./Case3D'))
-export function webgl() {
-  try {
-    const gl = document
-      .createElement('canvas')
-      .getContext('webgl2', { failIfMajorPerformanceCaveat: true })
-    if (!gl) return false
-    gl.getExtension('WEBGL_lose_context')?.loseContext()
-    return true
-  } catch {
-    return false
-  }
-}
+import { webgl } from '../../../utils/webgl'
 export default function Assembly({ v, s, set }) {
   const capable = useMemo(webgl, [])
   const [model, show] = useState(capable),
