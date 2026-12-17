@@ -36,7 +36,7 @@ export async function seed(test = false) {
         name,
         number: i + 1,
         pass: [60, 70, 75][i],
-        minutes: [10, 15, 20][i],
+        minutes: [40, 30, 15][i],
         difficulty: ['Easy', 'Medium', 'Hard'][i],
       })),
     )
@@ -55,6 +55,8 @@ export async function seed(test = false) {
         variations: [],
       })),
     )
+    // Apply the requested timing to existing seeded levels as well as new databases.
+    await Promise.all([40, 30, 15].map((minutes, i) => db.Level.updateOne({ _id: _id[0] + (i + 1) }, { $set: { minutes } })))
     const bank = t ? hardware : networking
     await insert(
       db.Question,

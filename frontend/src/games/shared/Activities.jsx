@@ -366,7 +366,7 @@ export function Rapid({ v, s, set, remaining }) {
         </b>
         <b className="clock">{duration(remaining)}</b>
       </div>
-      <progress value={remaining} max={600000} />
+      <progress value={Object.keys(s).filter((k) => /^\d+$/.test(k)).length} max={v.fields.length} aria-label="Questions answered" />
       <h3>{v.fields[i][0]}</h3>
       {v.images[i] && (
         <img className="max-h-40 object-contain" src={v.images[i]} alt="Question reference" />

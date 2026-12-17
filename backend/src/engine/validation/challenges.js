@@ -109,7 +109,7 @@ export async function generate(game) {
       const source = net ? range(7).map((i) => i + 10) : range(id === 'h1' ? 10 : 8)
       const ids = take(source, net ? 7 : 8)
       view.pictures = shuffle(ids)
-      view.items = take(ids, 4).map((num, i) => {
+      view.items = take(ids, ids.length).map((num, i) => {
         key[i] = num
         return net ? networking[num - 10][1] : hardware[num][0]
       })
@@ -118,7 +118,7 @@ export async function generate(game) {
     case 'h2':
     case 'h6': {
       const source = id === 'h2' ? portNames : parts
-      view.items = take(source, id === 'h2' ? 5 : 11)
+      view.items = take(source, id === 'h2' ? 8 : 11)
       view.items.forEach((s, i) => (key[i] = source.indexOf(s)))
       break
     }
@@ -127,7 +127,7 @@ export async function generate(game) {
       pairs(
         take(
           id === 'n3' ? [...networking.slice(0, 7), ...hardware.slice(0, 4)] : hardware.slice(0, 14),
-          5,
+          10,
         ),
       )
       break
@@ -144,7 +144,7 @@ export async function generate(game) {
             ['SATA', '7-pin data'],
             ['Console rollover', 'DB9 serial adapter'],
           ],
-          6,
+          8,
         ),
       )
       break
@@ -164,13 +164,13 @@ export async function generate(game) {
           ['DDR4 RAM', 'Memory'],
           ['SRAM cache', 'Memory'],
         ],
-        8,
+        12,
       )
       break
     case 'n5': {
       const questions = await Question.aggregate([
         { $match: { category: { $in: ['hardware', 'networking'] } } },
-        { $sample: { size: 5 } },
+        { $sample: { size: 20 } },
       ])
       if (!questions.length) throw Error('No active questions')
       fields(questions.map((q) => [q.prompt, q.answer, ...q.options]))
@@ -178,7 +178,7 @@ export async function generate(game) {
       break
     }
     case 'h5': {
-      const cards = shuffle(take(range(10), 6).flatMap((p) => [p, hardware[p][0]]))
+      const cards = shuffle(take(range(10), 10).flatMap((p) => [p, hardware[p][0]]))
       view.cards = cards
       cards.forEach((p, i) => {
         if (typeof p === 'number') key[i] = cards.indexOf(hardware[p][0])
