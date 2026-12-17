@@ -1,0 +1,139 @@
+.arena {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #f5f9f2;
+}
+.arena > header,
+.arenaBar {
+  background: white;
+  border-block: 1px solid var(--border);
+  padding: 13px 2.5%;
+  z-index: 4;
+  position: sticky;
+  top: 0;
+}
+.arenaBar {
+  bottom: 0;
+  top: auto;
+}
+.clock {
+  font: 700 24px var(--mono);
+  color: var(--dark);
+}
+.low {
+  color: #c02626;
+}
+.playfield {
+  display: grid;
+  grid-template-columns: minmax(180px, 17%) minmax(0, 1fr) minmax(185px, 16%);
+  gap: 16px;
+  margin: 20px auto;
+  width: min(96%, 1720px);
+  flex: 1;
+  align-items: start;
+}
+.playfield aside,
+.stage {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+.playfield aside {
+  display: grid;
+  gap: 14px;
+}
+.playfield aside p,
+.task {
+  font-size: 14px;
+}
+.task {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--sub);
+}
+.task b {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #eef3ec;
+}
+.task.playing {
+  font-weight: 700;
+  color: var(--dark);
+}
+.task.playing b,
+.task.submitted b {
+  background: #e1f8c9;
+  color: #467f20;
+}
+.celebration {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#d4f4ba, white);
+  padding: 24px;
+}
+.celebration section {
+  align-items: center;
+  max-width: 600px;
+}
+.celebration svg {
+  animation: float 3s infinite;
+}
+@media (max-width: 1050px) {
+  .playfield {
+    grid-template-columns: 1fr;
+  }
+  .playfield aside {
+    gap: 8px;
+  }
+  .playfield aside:last-child {
+    display: none;
+  }
+  .playfield aside:first-child {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .playfield aside:first-child > :is(span, small, progress) {
+    display: none;
+  }
+  .playfield aside p {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 700px) {
+  .arena > header,
+  .arenaBar {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .arena > header > div:last-child {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .arena > header > div:last-child strong {
+    margin-right: auto;
+  }
+  .arena > header h4 {
+    font-size: 14px;
+  }
+  .clock {
+    font-size: 18px;
+  }
+  .arenaBar button {
+    font-size: 12px;
+  }
+  .arenaBar small {
+    order: -1;
+    width: 100%;
+  }
+  .stage {
+    padding: 11px;
+  }
+}

@@ -1,0 +1,159 @@
+.panel {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  background: var(--bg);
+  min-height: 100dvh;
+}
+.panel aside {
+  background: white;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: auto;
+  padding: 25px 17px;
+  border-right: 1px solid var(--border);
+}
+.panel .brand {
+  margin-left: 10px;
+}
+.panel nav {
+  display: grid;
+  gap: 4px;
+  margin-top: 27px;
+}
+.panel nav > * {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 550;
+  padding: 12px;
+  color: #526558;
+  border-radius: 10px;
+}
+.panel nav > *:hover,
+.panel nav .active {
+  background: #ebf8df;
+  color: #397e1e;
+}
+.workspace {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 28px 4% 50px;
+}
+.workspace h1 {
+  font-size: clamp(26px, 2.25vw, 36px);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+.stats .card {
+  padding: 20px;
+}
+.stats h2 {
+  font-size: 30px;
+  color: var(--dark);
+  margin-top: 5px;
+}
+.focusCard {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(120deg, white, #eafadf);
+}
+.focusCard.networking {
+  background: linear-gradient(120deg, white, #e1f2ff);
+}
+.focusCard img {
+  width: 26%;
+  max-height: 210px;
+  object-fit: contain;
+}
+.journey {
+  display: flex;
+  gap: 18px;
+  justify-content: space-around;
+  text-align: center;
+  padding: 24px 0;
+}
+.journey svg {
+  margin: 0 auto 10px;
+  color: #529b22;
+  width: 36px;
+  height: 36px;
+}
+.journey summary {
+  display: block;
+}
+.journey p {
+  font-size: 13px;
+}
+.journey details[open] svg {
+  animation: float 1s infinite;
+}
+.panel .counter {
+  margin-bottom: 0;
+  width: 100%;
+  padding: 20px;
+}
+.panel .calendar h3 {
+  font-size: 17px;
+}
+.panel .calendar p {
+  font-size: 12px;
+}
+.panel .ticks b {
+  font-size: 26px;
+}
+@media (max-width: 1190px) {
+  .panel .counter {
+    flex-wrap: wrap;
+  }
+  .panel .ticks {
+    order: 3;
+    width: 100%;
+    border: 0;
+  }
+}
+@media (max-width: 980px) {
+  .panel {
+    display: block;
+  }
+  .panel aside {
+    display: none;
+    position: fixed;
+    top: 74px;
+    height: calc(100dvh - 74px);
+    width: 280px;
+    z-index: 10;
+    box-shadow: 10px 15px 30px #143f201a;
+  }
+  .panel aside.show {
+    display: block;
+  }
+  .workspace {
+    padding-top: 16px;
+  }
+}
+@media (max-width: 680px) {
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .focusCard img {
+    display: none;
+  }
+  .journey {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .workspace > .row:first-child {
+    font-size: 12px;
+  }
+  .panel .card {
+    padding: 16px;
+  }
+}
