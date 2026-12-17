@@ -107,6 +107,10 @@ export async function seed(test = false) {
   }
   async function account(email, password, role, fullName, rollNumber) {
     if (!password || !email || (await db.User.exists({ email }))) return
+    if (role === 'admin' && (await db.User.exists({ role: 'admin', rollNumber }))) {
+      console.warn('Existing seeded admin preserved; use its original login email.')
+      return
+    }
     if (password.length < (prod ? 12 : 8) || Buffer.byteLength(password) > 72)
       throw Error(
         'Seed account passwords require 8 characters locally, 12 in production and at most 72 bytes',
