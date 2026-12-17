@@ -48,7 +48,7 @@ export function Roadmap({ track = 'networking', syllabus = false }) {
                   .filter((g) => g.levelId === l._id)
                   .map((g) => (
                     <li key={g._id}>
-                      {['n7', 'n8'].includes(g._id) && g.enabled ? (
+                      {['n4', 'n5', 'n7', 'n8'].includes(g._id) && g.enabled ? (
                         <button className="link" onClick={() => setSample(g._id)}>
                           {g.name} <Play size={13} className="inline" aria-label="Preview" />
                         </button>

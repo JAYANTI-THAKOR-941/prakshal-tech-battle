@@ -56,6 +56,10 @@ export async function seed(test = false) {
       })),
     )
     if (_id === 'networking') {
+      await db.Game.updateOne(
+        { _id: 'n5', instructions: 'Solve the short hardware and networking questions before the level clock expires.' },
+        { $set: { instructions: syllabus[4][1] } },
+      )
       // Update existing default games without changing marks, order or enabled flags.
       await Promise.all(['Topology Builder', 'Connect the Devices'].map((name, i) =>
         db.Game.updateOne(

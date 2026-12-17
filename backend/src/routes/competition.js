@@ -89,7 +89,7 @@ router.get(['/leaderboard/:id', '/winners/:id'], async (req, res) => {
 })
 router.get('/previews/:id', async (req, res) => {
   const g = await db.Game.findOne({ _id: req.params.id, enabled: true })
-  ensure(g && ['n6', 'n7', 'n8', 'n11', 'h10', 'h11', 'h12'].includes(g.id), 'Preview unavailable', 404)
+  ensure(g && ['n4', 'n5', 'n6', 'n7', 'n8', 'n11', 'h10', 'h11', 'h12'].includes(g.id), 'Preview unavailable', 404)
   res.json((await generate(g)).view)
 })
 router.get('/certificates/verify/:id', async (req, res) => {

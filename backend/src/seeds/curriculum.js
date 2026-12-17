@@ -25,7 +25,7 @@ export const syllabus = [
     'Cable Master',
     'Fit each cable into its compatible port. Drag or select a plug and its destination.',
   ],
-  ['Rapid Fire', 'Solve the short hardware and networking questions before the level clock expires.'],
+  ['Rapid Fire', 'Answer 20 questions from the CCNA 200-301 with AI log sheet. Each correct answer earns one mark.'],
   [
     'RJ45 Cable Puzzle',
     'Wire both plugs with contacts facing you, cable entering from below. Pin 1 is on the left. Crimp both ends and test the cable.',

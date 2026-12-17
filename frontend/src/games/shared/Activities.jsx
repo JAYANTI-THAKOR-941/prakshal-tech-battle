@@ -173,6 +173,53 @@ export function Connector({ name }) {
     </span>
   )
 }
+const portPhotos = {
+  "RJ45": [
+    "https://media.rs-online.com/F7820823-01.jpg",
+    "https://image.allekabels.nl/image/1098139-10/netwerkkabel-cat-5e-u-utp-lengte-10-meter.jpg"
+  ],
+  "LC duplex": [
+    "https://res.cloudinary.com/rsc/image/upload/b_rgb%3AFFFFFF%2Cc_pad%2Cdpr_1.0%2Cf_auto%2Cq_auto%2Cw_700/c_pad%2Cw_700/F8208218-01",
+    "https://products.rosenberger.com/media/image/98lck8lc-k00-bu_b.jpg"
+  ],
+  "F-type": [
+    "https://media.rs-online.com/image/upload/bo_1.5px_solid_white%2Cb_auto%2Cc_pad%2Cdpr_2%2Cf_auto%2Ch_399%2Cq_auto%2Cw_710/c_pad%2Ch_399%2Cw_710/F5462706-01?pgw=1",
+    "https://cdn11.bigcommerce.com/s-rdoyf1qk1u/images/stencil/1280x1280/products/21398/14186/cof055_1__03511.1690383699.jpg?c=1"
+  ],
+  "HDMI Type A": [
+    "https://media.digikey.com/Photos/FCI%20Photos/10029449-111RLF.JPG",
+    "https://kr.element14.com/productimages/large/en_GB/2112524-40.jpg"
+  ],
+  "DE-15": [
+    "https://images.tcdn.com.br/img/img_prod/672486/conector_db15_femea_solda_fio_vga_180o_2551_2_aadcdc3c028d5f70dbc824bd2d9c1c4a.jpg",
+    "https://www.motorobit.com/dr15p-vga-d-sub-15-pin-disi-konnektor-90c-pcb-tipi-diger-konnektorler-motorobit-56194-44-B.jpg"
+  ],
+  "Type-A": [
+    "https://media.rs-online.com/t_large/Y2671762-01.jpg",
+    "https://media.rs-online.com/image/upload/bo_1.5px_solid_white%2Cb_auto%2Cc_pad%2Cdpr_2%2Cf_auto%2Ch_399%2Cq_auto%2Cw_710/c_pad%2Ch_399%2Cw_710/Y2596791-01?pgw=1"
+  ],
+  "7-pin data": [
+    "https://www.marutsu.co.jp/contents/shop/marutsu/dgimg/goods/Photos/Molex/67491-0020.JPG",
+    "https://assets.rs-online.com/f_auto%2Cq_auto/70237754.jpg"
+  ],
+  "DB9 serial adapter": [
+    "https://mm.digikey.com/Volume0/opasdata/d220001/medias/images/1073/410F0-09-1-00.jpg",
+    "https://nde3d.co.za/1417-large_default/db9-female-connector-pcb-mount-straight.jpg"
+  ]
+}
+
+function PortPhoto({ name }) {
+  const [source, retry] = useState(0)
+  const url = portPhotos[name]?.[source]
+  if (!url) return <Connector name={name} />
+  return (
+    <img src={url} alt={name + ' socket'} referrerPolicy="no-referrer"
+      width="104" height="64" draggable={false}
+      style={{ width: '104px', height: '64px', maxWidth: '100%', objectFit: 'contain', background: 'white', borderRadius: 6 }}
+      onError={() => retry((n) => n + 1)} />
+  )
+}
+
 export function Patch({ v, s, set }) {
   const [active, select] = useState(0),
     ref = useRef(),
@@ -249,7 +296,7 @@ export function Patch({ v, s, set }) {
         <div>
           {v.choices.map((x) => (
             <Drop key={x} id={x} onClick={() => join(active, x)}>
-              {v.id === 'n4' && <Connector name={x} />}
+              {v.id === 'n4' && <PortPhoto name={x} />}
               {x}
             </Drop>
           ))}
@@ -356,7 +403,7 @@ export function Fields({ v, s, set, indices = v.fields.map((_, i) => i) }) {
     </div>
   )
 }
-export function Rapid({ v, s, set, remaining }) {
+export function Rapid({ v, s, set, remaining, preview }) {
   const [i, select] = useState(0)
   return (
     <div className="stack">
@@ -364,9 +411,10 @@ export function Rapid({ v, s, set, remaining }) {
         <b>
           Question {i + 1} / {v.fields.length}
         </b>
-        <b className="clock">{duration(remaining)}</b>
+        {!preview && <b className="clock">{duration(remaining)}</b>}
       </div>
       <progress value={Object.keys(s).filter((k) => /^\d+$/.test(k)).length} max={v.fields.length} aria-label="Questions answered" />
+      {v.days && <small>CCNA 200-301 with AI · Log sheet day {v.days[i]}</small>}
       <h3>{v.fields[i][0]}</h3>
       {v.images[i] && (
         <img className="max-h-40 object-contain" src={v.images[i]} alt="Question reference" />

@@ -1,6 +1,7 @@
+import { drawCCNA } from '../../seeds/ccna.js'
 import { puzzle } from './puzzles.js'
 import { randomInt } from 'node:crypto'
-import { Question, Scenario } from '../../models/index.js'
+import { Scenario } from '../../models/index.js'
 import { hardware, networking } from '../../seeds/curriculum.js'
 export function shuffle(a) {
   const out = [...a]
@@ -169,13 +170,10 @@ export async function generate(game) {
       )
       break
     case 'n5': {
-      const questions = await Question.aggregate([
-        { $match: { category: { $in: ['hardware', 'networking'] } } },
-        { $sample: { size: 20 } },
-      ])
-      if (!questions.length) throw Error('No active questions')
-      fields(questions.map((q) => [q.prompt, q.answer, ...q.options]))
-      view.images = questions.map((q) => q.image)
+      const questions = drawCCNA(shuffle)
+      fields(questions.map(([, ...row]) => row))
+      view.days = questions.map(([day]) => day)
+      view.images = []
       break
     }
     case 'h5': {
