@@ -165,8 +165,10 @@ function Play({ initial, done, offset }) {
   }, [])
   async function submit() {
     if (locked.current) return
-    if (v.lab && remaining) {
-      const blanks = Array.from({ length: v.count }, (_, i) => state.current[i]).filter((x) => !x).length
+    if ((v.lab || v.activity) && remaining) {
+      const blanks = v.activity === 'crossword'
+        ? v.words.filter((word) => word.cells.some((cell) => !state.current[cell])).length
+        : Array.from({ length: v.count }, (_, i) => state.current[i]).filter((x) => !x).length
       if (blanks && !window.confirm(blanks + ' unanswered. Submit anyway? You cannot return to this mission.')) return
     }
     locked.current = true

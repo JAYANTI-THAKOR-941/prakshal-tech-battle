@@ -29,6 +29,7 @@ export function Preview({ id, close }) {
   )
 }
 export function Roadmap({ track = 'networking', syllabus = false }) {
+  const [sample, setSample] = useState(null)
   const { levels, games } = store((s) => s.site)
   return (
     <div className="road">
@@ -47,13 +48,18 @@ export function Roadmap({ track = 'networking', syllabus = false }) {
                   .filter((g) => g.levelId === l._id)
                   .map((g) => (
                     <li key={g._id}>
-                      {g.name} <small>{g.marks}</small>
+                      {['n7', 'n8'].includes(g._id) && g.enabled ? (
+                        <button className="link" onClick={() => setSample(g._id)}>
+                          {g.name} <Play size={13} className="inline" aria-label="Preview" />
+                        </button>
+                      ) : g.name} <small>{g.marks}</small>
                     </li>
                   ))}
               </ol>
             )}
           </div>
         ))}
+      {sample && <Preview id={sample} close={() => setSample(null)} />}
     </div>
   )
 }

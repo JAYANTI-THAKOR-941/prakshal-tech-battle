@@ -1,3 +1,4 @@
+import { puzzle } from './puzzles.js'
 import { randomInt } from 'node:crypto'
 import { Question, Scenario } from '../../models/index.js'
 import { hardware, networking } from '../../seeds/curriculum.js'
@@ -201,24 +202,9 @@ export async function generate(game) {
       )
       break
     }
-    case 'n7': {
-      view.shape = pick(['Star', 'Bus', 'Ring', 'Mesh', 'Tree'])
-      view.count = view.shape === 'Tree' ? 7 : 5
-      view.brief = {
-        Star: 'One central switch and four PCs.',
-        Bus: 'One shared backbone with four taps. Connect each PC to the bus.',
-        Ring: 'One continuous loop with five devices.',
-        Mesh: 'Connect all five peers directly to every other peer.',
-        Tree: 'One root switch with two branch switches and two PCs per branch.',
-      }[view.shape]
-      break
-    }
-    case 'n8': {
-      view.items = shuffle(['PC', 'Laptop', 'Router LAN (switch port)', 'Printer', 'Access Point'])
-      view.modern = take(range(5), 2)
-      view.items.forEach((x, i) => (key[i] = x.startsWith('Router') ? 'Crossover' : 'Straight-through'))
-      break
-    }
+    case 'n7':
+    case 'n8':
+      return puzzle(view, shuffle)
     case 'n9': {
       view.syntax = pick([true, false])
       const n = randomInt(2, 180)

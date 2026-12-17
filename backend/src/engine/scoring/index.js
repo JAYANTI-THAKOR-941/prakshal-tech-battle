@@ -83,6 +83,10 @@ export function lab(v, s) {
 }
 export function check({ view: v, key }, s = {}) {
   const id = v.id
+  if (v.activity === 'osi') return Object.entries(key).map(([i, answer]) => s[i] === answer)
+  if (v.activity === 'crossword')
+    return v.words.map(({ cells }, i) => cells.every((cell, j) => s[cell] === key[i][j]))
+  // Older attempts keep their assigned topology and wiring challenges.
   if (id === 'n7') return topology(v, s)
   if (id === 'n15') {
     const { links, configured, online } = lab(v, s)

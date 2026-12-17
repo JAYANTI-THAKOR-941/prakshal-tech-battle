@@ -89,7 +89,7 @@ router.get(['/leaderboard/:id', '/winners/:id'], async (req, res) => {
 })
 router.get('/previews/:id', async (req, res) => {
   const g = await db.Game.findOne({ _id: req.params.id, enabled: true })
-  ensure(g && ['n6', 'n7', 'n11', 'h10', 'h11', 'h12'].includes(g.id), 'Preview unavailable', 404)
+  ensure(g && ['n6', 'n7', 'n8', 'n11', 'h10', 'h11', 'h12'].includes(g.id), 'Preview unavailable', 404)
   res.json((await generate(g)).view)
 })
 router.get('/certificates/verify/:id', async (req, res) => {
@@ -214,6 +214,7 @@ router.post(['/games/:id/:action', '/levels/:id/submit'], ...student, async (req
     409,
   )
   if (action === 'test') {
+    ensure(!g.assignedChallenge.view.activity, 'Test unavailable', 403)
     ensure(
       ['n6', 'n8', 'n14', 'n15', 'h10', 'h15', 'h5', 'h14', 'n13'].includes(id),
       'Test unavailable',

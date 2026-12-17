@@ -31,12 +31,12 @@ export const syllabus = [
     'Wire both plugs with contacts facing you, cable entering from below. Pin 1 is on the left. Crimp both ends and test the cable.',
   ],
   [
-    'Topology Builder',
-    'Place the devices and draw links between their handles. The layout is yours. Each link must be unique.',
+    'OSI Layer Puzzle',
+    'Drag or tap the seven layers into position, then match three protocols to their layers. Each correct placement earns 2 marks.',
   ],
   [
-    'Connect the Devices',
-    'Choose each endpoint, a free switch port and a suitable patch lead. Modern ports support auto-MDI-X.',
+    'Network Crossword',
+    'Select a clue and type the answer. Across and Down share letters. Each correct word earns 2 marks. Hints are free.',
   ],
   [
     'IP Address Challenge',

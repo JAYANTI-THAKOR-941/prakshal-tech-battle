@@ -56,6 +56,13 @@ export async function seed(test = false) {
       })),
     )
     if (_id === 'networking') {
+      // Update existing default games without changing marks, order or enabled flags.
+      await Promise.all(['Topology Builder', 'Connect the Devices'].map((name, i) =>
+        db.Game.updateOne(
+          { _id: 'n' + (i + 7), name },
+          { $set: { name: syllabus[i + 6][0], instructions: syllabus[i + 6][1] } },
+        ),
+      ))
       // Restore only the five renamed defaults without touching customized names.
       const oldNames = ['Device Desk', 'Cable & Link Lab', 'Patch the Switch', 'IPv4 Setup', 'Network Check']
       await Promise.all(oldNames.map((name, i) =>
