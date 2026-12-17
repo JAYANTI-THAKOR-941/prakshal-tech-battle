@@ -1,0 +1,42 @@
+// Each row contains a mission and four target=part pairs.
+module.exports = [
+[
+['Tech Explorer',
+'Equip the desktop|Run instructions=CPU|Temporary workspace=RAM|Store files without power=SSD|Supply DC power=PSU',
+'Fit the peripherals|Scan a receipt=Scanner|Record speech=Microphone|Show the desktop=Monitor|Print a receipt=Printer',
+'Choose the device|Forward frames by MAC=Switch|Route between subnets=Router|Provide wireless access=Access point|Repeat bits to all other ports=Hub',
+'Trace the cables|Analog video=VGA|Digital TV audio and video=HDMI|Twisted pair Ethernet=RJ45|Internal SATA drive data=SATA cable',
+'Sort the requests|Resolve host names=DNS|Lease addresses=DHCP|Secure web browsing=HTTPS|Send email=SMTP'],
+['Connection Master',
+'T568B • pins 1 to 4|Pin 1=White orange|Pin 2=Orange|Pin 3=White green|Pin 4=Blue',
+'T568B • pins 5 to 8|Pin 5=White blue|Pin 6=Green|Pin 7=White brown|Pin 8=Brown',
+'Map the topology|Central switch=Star|Shared backbone=Bus|Closed loop=Ring|Every pair linked=Full mesh',
+'Select network scope|Bluetooth headset=PAN|One office floor=LAN|City network=MAN|International branches=WAN',
+'Classify IPv4 addresses|Private host on /24=192.168.5.8|Loopback=127.0.0.1|Invalid octet=10.0.0.256|Link-local=169.254.5.8'],
+['Network Savior',
+'Configure PC 12 • router .1, DNS .5|Host address=192.168.1.12|Mask /24=255.255.255.0|Gateway=192.168.1.1|DNS server=192.168.1.5',
+'Windows command console|Show adapters=ipconfig /all|Test reachability=ping|Show route hops=tracert|Query DNS=nslookup',
+'Repair the lab|Two identical static IPs=Assign unique IP|No link LED=Check patch cable|IP works but names fail=Check DNS|Wrong next hop=Fix gateway',
+'Configure Wi-Fi|Network name=SSID|Radio frequency selection=Band|Modern personal security=WPA3-Personal|Automatic IP leases=DHCP',
+'Open the lab • 10.0.0.0/24, gateway first usable|Router LAN=10.0.0.1|Printer last usable=10.0.0.254|Six PCs from .10=10.0.0.10–15|Broadcast=10.0.0.255']
+],
+[
+['Hardware Hunter',
+'Identify the parts|Execute instructions=CPU|Volatile workspace=RAM|Convert AC to DC=PSU|Connect components=Motherboard',
+'Match the ports|Analog display=VGA|Digital video with sound=HDMI|Legacy round keyboard port=PS/2|Analog headphone jack=3.5 mm',
+'Sort peripherals|Text entry=Keyboard|Pointer control=Mouse|Audio output=Speakers|Paper output=Printer',
+'Choose storage|Rotating magnetic platters=HDD|Optical disc=DVD|Flash drive with SATA interface=SATA SSD|PCIe storage protocol=NVMe',
+'Stock the repair bench|Remove cross-head screw=Phillips driver|Control static charge=ESD strap|Improve cooler contact=Thermal paste|Support board above case=Standoffs'],
+['PC Builder',
+'Populate the board|CPU socket=Processor|DIMM slot=Desktop memory|PCIe x16=Graphics card|M.2 NVMe slot=Compatible SSD',
+'Wire the power supply|Main ATX=24 pin|CPU EPS=4+4 pin|PCIe GPU power=6+2 pin|SATA power=15 pin',
+'Connect case headers|Start button=PWR SW|Restart button=RESET SW|Drive activity=HDD LED|Headphone panel=HD AUDIO',
+'Select matching memory|DDR4 desktop=DDR4 DIMM|DDR5 notebook with slots=DDR5 SO-DIMM|DDR3 desktop=DDR3 DIMM|DDR4 notebook with slots=DDR4 SO-DIMM',
+'Assemble the cooling system|CPU fan lead=CPU_FAN|Chassis fan lead=SYS_FAN|Heat transfer fins=Heatsink|Remove before mounting=Cold plate protective film'],
+['Hardware Doctor',
+'Set firmware options|Start installer once=Boot override USB|Start installed OS normally=OS boot manager|Restore factory settings=Load defaults|Keep changes=Save and exit',
+'Diagnose symptoms|Clock resets after unplugging=Check CMOS battery|Thermal shutdown=Inspect cooling|DRAM light=Check memory seating|No AC at wall=Check outlet',
+'Choose socket matches|Ryzen 5 5600X=AM4|Ryzen 5 7600=AM5|Core i5-12400=LGA1700|Core i5-10400=LGA1200',
+'Restore the SATA drive|Data connector=7 pin|Power connector=15 pin|Verify firmware detection=Storage information|Protect readable files=Back up data',
+'Restore boot • power off and unplug before repairs|Loose DIMM=Reseat memory|Empty CPU power socket=Connect EPS|Detached cooler=Refit cooler|Wrong startup drive=Correct boot order']
+]]
