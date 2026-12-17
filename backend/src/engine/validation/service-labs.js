@@ -38,6 +38,8 @@ const maintenance = [
 // A shared, simulated category view, not the live Windows settings UI.
 const panel = [
   ['System and Security', [
+    ['System Protection', ['Create a restore point named Before Driver Update', 'Delete all restore points', 'Disable system protection']],
+    ['Advanced system settings', ['Set virtual memory to System managed size', 'Disable paging file', 'Set custom paging file to 128 MB']],
     ['Security and Maintenance', ['Review security messages', 'Review maintenance messages']],
     ['System', ['View computer information', 'View Windows activation status']],
   ]],
@@ -46,10 +48,13 @@ const panel = [
     ['Internet Options', ['View connection settings', 'View browsing history settings']],
   ]],
   ['Hardware and Sound', [
+    ['Power Options', ['Select High performance power plan', 'Select Power saver power plan', 'Select Balanced power plan']],
+    ['Devices and Printers', ['Print a test page on Lab Printer', 'Remove Lab Printer', 'Set PDF printer as default']],
     ['Mouse', ['Set double-click speed to Slow', 'Set double-click speed to Fast', 'Switch primary mouse button']],
     ['Sound', ['Set Speakers as default playback device', 'Set Headphones as default playback device', 'View recording devices']],
   ]],
   ['Programs', [
+    ['Windows Features', ['Enable .NET Framework 3.5', 'Disable .NET Framework 3.5', 'Enable Telnet Client']],
     ['Programs and Features', ['Uninstall Demo Media Player', 'Repair Demo Media Player', 'View installed updates']],
     ['Default Programs', ['View default apps', 'View file type associations']],
   ]],
@@ -70,11 +75,41 @@ const panel = [
   ]],
 ]
 const panelJobs = [
-  ['Set the correct time zone', 'This training PC is in Gandhinagar, India. The clock currently uses a foreign time zone. Set its time zone to India Standard Time.', 'Clock and Region', 'Date and Time', 'Set time zone to (UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi'],
-  ['Adjust mouse speed', 'The lab student finds it difficult to double-click quickly. Keep the primary button unchanged and make double-clicking easier by selecting Slow.', 'Hardware and Sound', 'Mouse', 'Set double-click speed to Slow'],
-  ['Remove an unused application', 'The lab administrator approved removal of Demo Media Player. Remove only this application from the virtual PC rather than repairing it.', 'Programs', 'Programs and Features', 'Uninstall Demo Media Player'],
-  ['Show filename extensions', 'Files must visibly show their extensions, such as .txt and .pdf, so students can identify the actual file type. Keep existing hidden-file settings.', 'Appearance and Personalization', 'File Explorer Options', 'Show file name extensions'],
-  ['Set a student account type', 'The lab administrator has approved changing the separate Lab Student account to a non-administrator. The current administrator account must remain unchanged.', 'User Accounts', 'User Accounts', 'Set Lab Student to Standard user'],
+  [
+    "Paging file service",
+    "A lab PC reports low virtual memory. The administrator wants Windows to manage the paging file size on the system drive automatically, rather than using a fixed small size.",
+    "System and Security",
+    "Advanced system settings",
+    "Set virtual memory to System managed size"
+  ],
+  [
+    "Performance workstation",
+    "A desktop connected to mains power is used for a performance benchmark. The High performance plan is available. Configure the requested plan rather than prioritizing energy savings.",
+    "Hardware and Sound",
+    "Power Options",
+    "Select High performance power plan"
+  ],
+  [
+    "Printer verification",
+    "The USB Lab Printer is installed and online. Before handing the PC back, verify printing using the built-in diagnostic page without removing the printer or changing defaults.",
+    "Hardware and Sound",
+    "Devices and Printers",
+    "Print a test page on Lab Printer"
+  ],
+  [
+    "Legacy application support",
+    "An approved classroom application requires .NET Framework 3.5. Enable that optional Windows component; do not enable unrelated services.",
+    "Programs",
+    "Windows Features",
+    "Enable .NET Framework 3.5"
+  ],
+  [
+    "Driver update preparation",
+    "System protection is already enabled. Before installing an approved graphics driver, create a restore point named Before Driver Update so the system can be recovered if necessary.",
+    "System and Security",
+    "System Protection",
+    "Create a restore point named Before Driver Update"
+  ]
 ]
 const drivers = [
   ['Audio missing', 'The speakers are connected and powered. The playback device has no driver installed (report code 28).', [
