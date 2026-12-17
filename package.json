@@ -1,0 +1,27 @@
+{
+  "name": "prakshal-tech-battle",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "install:all": "npm install && npm install --prefix backend && npm install --prefix frontend",
+    "dev": "concurrently -k -n server,web \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "seed": "npm --prefix backend run seed",
+    "build": "npm --prefix frontend run build",
+    "test": "npm --prefix backend test",
+    "test:e2e": "playwright test",
+    "test:load": "npm --prefix backend run load"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "concurrently": "^9.2.1",
+    "prettier": "^3.6.2",
+    "sharp": "^0.34.4"
+  }
+}
