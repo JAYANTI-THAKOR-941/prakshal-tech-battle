@@ -107,7 +107,8 @@ function ControlPanel({ v, task, s, set }) {
   }
   return (
     <div className="control-lab">
-      <p className="service-brief">{task.brief}</p>
+      <div className="control-ticket"><ClipboardList size={24} /><div><small>IT SUPPORT · WORK ORDER</small><h4>{task.title}</h4><p>{task.brief}</p></div></div>
+      <div className="control-workflow" aria-label="Task progress">{[["Category", category], ["Tool", applet], ["Apply setting", applied]].map(([label, value], step) => <div key={label} className={value ? "complete" : ""}><span>{value ? <Check size={15} /> : step + 1}</span><div><strong>{label}</strong><small>{value || "Pending"}</small></div></div>)}</div>
       <div className="control-window">
         <div className="control-title"><SlidersHorizontal size={19} /><strong>Control Panel</strong><span>Category view · Simulation</span></div>
         <div className="control-path" aria-label="Selected settings path">
@@ -115,7 +116,7 @@ function ControlPanel({ v, task, s, set }) {
           {applet && <><ChevronRight size={15} /><strong>{applet}</strong></>}
         </div>
         <div className="control-content">
-          <h4>Choose a category</h4>
+          <h4>Adjust your computer’s settings</h4>
           <div className="control-categories">
             {v.panel.map(([name]) => {
               const CategoryIcon = categoryIcons[name] || Settings
@@ -161,7 +162,7 @@ export default function ServiceLab({ v, s, set }) {
   const done = (t) => Array.from({ length: t.length }, (_, i) => Boolean(s[t.offset + i])).filter(Boolean).length
   const answered = v.cases.reduce((n, t) => n + done(t), 0)
   return (
-    <div className="service-lab">
+    <div className={control ? "service-lab control-challenge" : "service-lab"}>
       <div className="service-top">
         <div className="service-title"><Icon size={23} /><div>
           <h3>{maintenance ? 'PC service workbench' : driver ? 'Device Manager Lab' : control ? 'Control Panel Challenge' : 'Windows Installation Lab'}</h3>
