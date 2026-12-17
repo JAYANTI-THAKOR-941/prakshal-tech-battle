@@ -3,12 +3,23 @@ import { useState, useEffect } from 'react'
 import { ArrowRight, Menu, X, ChevronDown, Phone, MapPin, ExternalLink } from 'lucide-react'
 import { store, warn } from '../api'
 export function Brand() {
+  const [logoFailed, setLogoFailed] = useState(false)
   return (
-    <Link className="brand" to="/">
-      <img width="43" height="48" src="/images/branding/emblem.svg" alt="" />
-      <span>
-        Prakshal<small>Tech Battle</small>
-      </span>
+    <Link className="brand" to="/" aria-label="Prakshal Tech Battle home">
+      {logoFailed ? (
+        <span>
+          Prakshal<small>Tech Battle</small>
+        </span>
+      ) : (
+        <img
+          src="https://prakshalgandhinagar.com/assets/images/logo.png"
+          alt="Prakshal IT Academy"
+          width="2382"
+          height="448"
+          style={{ width: 'clamp(128px, 42vw, 196px)', height: 'auto' }}
+          onError={() => setLogoFailed(true)}
+        />
+      )}
     </Link>
   )
 }
