@@ -59,3 +59,24 @@
 .control-apply { display:flex; gap:10px; align-items:center; justify-content:space-between; margin-top:12px; }
 .control-apply small { color:#4c6e57; overflow-wrap:anywhere; }
 @media(max-width:490px) { .control-categories { grid-template-columns:repeat(2,minmax(0,1fr)); } .control-category { flex-direction:column; align-items:flex-start; font-size:12px; } }
+
+.control-ticket { display:flex; gap:14px; align-items:flex-start; padding:18px; border:1px solid #d5e5d6; border-radius:14px; background:#f1f8ef; }
+.control-ticket > svg { flex:none; color:#287447; }
+.control-ticket small { font-size:10px; font-weight:800; letter-spacing:1px; color:#52785c; }
+.control-ticket h4 { margin:5px 0; font-size:17px; color:#153f35; }
+.control-ticket p { margin:0; font-size:14px; line-height:1.65; }
+.control-workflow { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.control-workflow > div { display:flex; gap:9px; align-items:flex-start; padding:12px; border:1px solid #dce6dd; border-radius:10px; background:#fff; min-width:0; }
+.control-workflow > div > span { display:grid; place-items:center; flex:0 0 25px; height:25px; border-radius:50%; background:#e9eee9; font-weight:700; font-size:12px; }
+.control-workflow .complete > span { background:#267447; color:#fff; }
+.control-workflow strong,.control-workflow small { display:block; overflow-wrap:anywhere; }
+.control-workflow strong { font-size:12px; }
+.control-workflow small { font-size:11px; color:#5b7164; margin-top:4px; }
+.control-challenge .control-window { box-shadow:0 8px 24px #153f3510; border-color:#c9d9cf; }
+.control-challenge .control-title { background:#174737; color:#fff; padding:15px; }
+.control-challenge .control-title span { color:#d3e9db; }
+.control-challenge .control-category { background:white; min-height:82px; padding:14px; }
+.control-challenge .control-category.selected { background:#e6f5e8; box-shadow:inset 0 0 0 1px #439760; }
+.control-challenge .control-content { padding:18px; gap:16px; }
+.control-challenge .control-apply { background:#f1f7ef; border-radius:9px; padding:12px; }
+@media(max-width:600px) { .control-workflow { grid-template-columns:1fr; } .control-challenge .control-content { padding:12px; } }
