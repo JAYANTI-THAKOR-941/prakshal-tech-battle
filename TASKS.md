@@ -2,7 +2,7 @@
 
 - [x] 1. Foundation and environment
 - [x] 2. MongoDB, authentication, engine, APIs, certificates and seeds
-- [ ] 3. Public experience and registration
+- [x] 3. Public experience and registration
 - [ ] 4. Student dashboard and arena
 - [ ] 5. Network Warriors
 - [ ] 6. Hardware Heroes
