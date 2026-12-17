@@ -8,7 +8,7 @@ const ServiceLab = lazy(() => import('./hardware/level2/ServiceLab'))
 const Hardware = lazy(() => import('./hardware/Hardware'))
 export default function Game(props) {
   const { v } = props
-  const Component = ['maintenance', 'windows-install', 'device-manager'].includes(v.activity) ? ServiceLab : v.lab ? LevelOne :
+  const Component = ['maintenance', 'windows-install', 'control-panel', 'device-manager'].includes(v.activity) ? ServiceLab : v.lab ? LevelOne :
     {
       n1: Identify,
       n2: Identify,

@@ -39,3 +39,23 @@
 .service-footer span { color:#45674f; font-size:13px; flex:1; text-align:right; }
 .service-lab button:focus-visible { outline:2px solid #267442; outline-offset:2px; }
 @media(max-width:650px) { .service-columns { grid-template-columns:1fr; } .service-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); } .service-fields { grid-template-columns:1fr; } }
+
+.control-lab { display:grid; gap:12px; min-width:0; }
+.control-window { border:1px solid #d2e2d4; border-radius:12px; background:white; overflow:hidden; }
+.control-title { display:flex; align-items:center; gap:9px; padding:12px 15px; background:#e8f3ec; color:#214f39; }
+.control-title span { margin-left:auto; font-size:11px; text-align:right; color:#557266; }
+.control-path { display:flex; align-items:center; flex-wrap:wrap; gap:5px; border-bottom:1px solid #e0e9df; padding:12px 15px; font-size:12px; color:#4d6758; }
+.control-path svg { flex:none; }
+.control-content { display:grid; gap:12px; padding:14px; }
+.control-content h4 { font-size:14px; color:#163b2e; margin:0; }
+.control-categories { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(137px,1fr)); }
+.control-category { text-align:left; display:flex; align-items:center; gap:9px; padding:12px; min-height:65px; background:#f6f9f6; color:#254d39; border:1px solid #dbe7db; border-radius:8px; font-size:13px; font-weight:600; line-height:1.35; }
+.control-category svg { flex:none; color:#378654; }
+.control-category:hover,.control-category.selected { background:#e8f5e9; border-color:#439760; }
+.control-step { border-top:1px solid #e1e9e0; padding-top:12px; min-width:0; }
+.control-applets .service-choice { justify-content:flex-start; }
+.control-applets .service-choice svg:last-child { margin-left:auto; }
+.control-setting { justify-content:flex-start; }
+.control-apply { display:flex; gap:10px; align-items:center; justify-content:space-between; margin-top:12px; }
+.control-apply small { color:#4c6e57; overflow-wrap:anywhere; }
+@media(max-width:490px) { .control-categories { grid-template-columns:repeat(2,minmax(0,1fr)); } .control-category { flex-direction:column; align-items:flex-start; font-size:12px; } }

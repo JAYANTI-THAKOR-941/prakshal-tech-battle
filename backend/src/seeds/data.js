@@ -82,6 +82,10 @@ export async function seed(test = false) {
           $set: { name: syllabus[21 + i][0], instructions: syllabus[21 + i][1] }
         }),
       ))
+      await db.Game.updateOne(
+        { _id: 'h8', name: 'Windows Installation Simulator' },
+        { $set: { name: syllabus[22][0], instructions: syllabus[22][1] } },
+      )
     }
     // Apply the requested timing to existing seeded levels as well as new databases.
     await Promise.all([40, 30, 15].map((minutes, i) => db.Level.updateOne({ _id: _id[0] + (i + 1) }, { $set: { minutes } })))

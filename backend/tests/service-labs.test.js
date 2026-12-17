@@ -4,7 +4,7 @@ import { serviceLab } from '../src/engine/validation/service-labs.js'
 import { grade } from '../src/engine/scoring/index.js'
 import { syllabus } from '../src/seeds/curriculum.js'
 const shuffle = (a) => [...a].reverse()
-for (const [n, id, activity, marks] of [[21, 'h7', 'maintenance', 15], [22, 'h8', 'windows-install', 15], [23, 'h9', 'device-manager', 20]]) {
+for (const [n, id, activity, marks] of [[21, 'h7', 'maintenance', 15], [22, 'h8', 'control-panel', 15], [23, 'h9', 'device-manager', 20]]) {
   test(id + ' generates a complete, private and gradable service lab', () => {
     const [name, instructions] = syllabus[n]
     const challenge = serviceLab({ id, name, instructions }, shuffle)
@@ -17,7 +17,11 @@ for (const [n, id, activity, marks] of [[21, 'h7', 'maintenance', 15], [22, 'h8'
     for (const task of view.cases) {
       assert.equal(task.offset, seen)
       for (let j = 0; j < task.length; j++) {
-        const options = task.choices || task.fields[j][1]
+        const category = view.panel?.find(([name]) => name === key[task.offset])
+        const applet = category?.[1].find(([name]) => name === key[task.offset + 1])
+        const options = activity === 'control-panel'
+          ? [view.panel.map(([name]) => name), category[1].map(([name]) => name), applet[1]][j]
+          : task.choices || task.fields[j][1]
         assert.ok(options.includes(key[task.offset + j]))
         assert.equal(new Set(options).size, options.length)
       }
@@ -39,4 +43,9 @@ test('previously assigned RAM, storage and power challenges keep their scoring',
     assert.equal(grade(challenge, { 0: 'correct', 1: 'other' }, 20), 20)
     assert.equal(grade(challenge, { 0: 'correct' }, 20), 10)
   }
+})
+
+test('existing Windows installation snapshots keep their scores', () => {
+  const challenge = { view: { id: 'h8', activity: 'windows-install' }, key: { 0: 'UEFI USB installer', 1: 'US' } }
+  assert.equal(grade(challenge, { 0: 'UEFI USB installer', 1: 'US' }, 15), 15)
 })
