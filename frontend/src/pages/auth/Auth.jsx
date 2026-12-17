@@ -17,17 +17,7 @@ const confirm = (s) =>
     path: ['confirmPassword'],
   })
 const schema = {
-  register: confirm({
-    fullName: text.min(2),
-    email,
-    mobile: z.string().regex(/^[6-9]\d{9}$/, 'Enter a 10-digit Indian mobile number'),
-    rollNumber: text.regex(/^[\w/-]{1,40}$/, 'Invalid roll number'),
-    batch: text,
-    course: text,
-    password,
-    confirmPassword: password,
-    terms: z.literal(true, { error: 'Accept the terms to continue' }),
-  }),
+  register: z.object({ fullName: text.min(2), email, password }),
   'forgot-password': z.object({ email }),
   'reset-password': confirm({ password, confirmPassword: password }),
   login: z.object({ identifier: text, password: text, remember: z.boolean() }),
@@ -171,32 +161,18 @@ export default function Auth() {
                 <div className="formgrid">
                   {input('fullName', 'Full name')}
                   {input('email', 'Email address', 'email')}
-                  {input('mobile', 'Mobile number', 'tel')}
-                  {input('rollNumber', 'Roll number')}
-                  {input('course', 'Course', 'text', site.courses)}
-                  {input('batch', 'Batch', 'text', site.batches)}
                 </div>
               )}
-              {login && input('identifier', 'Email or roll number')}
+              {login && input('identifier', 'Email address')}
               {forgot ? (
                 input('email', 'Email address', 'email')
               ) : (
                 <div className={login ? '' : 'formgrid'}>
                   {input('password', 'Password', 'password')}
-                  {!login && input('confirmPassword', 'Confirm password', 'password')}
+                  {!login && !signup && input('confirmPassword', 'Confirm password', 'password')}
                 </div>
               )}
-              {signup && (
-                <>
-                  <label className="row">
-                    <input type="checkbox" {...register('terms')} />I accept the{' '}
-                    <Link className="link" target="_blank" to="/terms">
-                      terms and conditions
-                    </Link>
-                  </label>
-                  {errors.terms && <small className="error">{errors.terms.message}</small>}
-                </>
-              )}
+              {signup && <small>By registering, you agree to the <Link className="link" to="/terms" target="_blank">terms and conditions</Link>.</small>}
               {login && (
                 <div className="row spread">
                   <label className="row">

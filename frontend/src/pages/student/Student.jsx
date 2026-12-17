@@ -202,7 +202,7 @@ function Journey({ a, detail }) {
           <span className="eyebrow">{site.open ? 'Competition open' : 'Competition closed'}</span>
           <h2 className="my-2">{c.name}</h2>
           <p>
-            {user.rollNumber} • {user.course} • {user.batch}
+            {user.fullName}
           </p>
           <p className="mt-2">
             {last?.timedOut ? 'Time expired. ' : ''}

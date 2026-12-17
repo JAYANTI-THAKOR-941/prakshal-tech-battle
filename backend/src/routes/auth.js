@@ -30,22 +30,17 @@ async function options(body) {
 router.post('/auth/register', guard, async (req, res) => {
   const b = z
     .object({
-      ...profile,
+      fullName: str.min(2).max(120),
       email,
-      rollNumber: roll,
       password,
-      confirmPassword: password,
-      terms: z.literal(true),
     })
     .strict()
     .parse(req.body)
-  ensure(b.password === b.confirmPassword, 'Passwords must match')
   ensure((await activeEvent()).registration, 'Registration closed', 409)
-  ensure(b.rollNumber !== 'ADMIN', 'This roll number is reserved', 409)
-  await options(b)
-  const { password: plainPassword, confirmPassword, terms, ...student } = b
+  const { password: plainPassword, ...student } = b
   const u = await User.create({
     ...student,
+    rollNumber: 'PTB-' + crypto.randomUUID().toUpperCase(),
     passwordHash: await bcrypt.hash(plainPassword, 12),
     lastLogin: new Date(),
     termsAcceptedAt: new Date(),
