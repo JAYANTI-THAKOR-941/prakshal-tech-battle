@@ -1,4 +1,4 @@
-import { Enrollment, activeEvent, Competition, Level, Game, Leaderboard } from '../../models/index.js'
+import { Practice, Enrollment, activeEvent, Competition, Level, Game, Leaderboard } from '../../models/index.js'
 import { generate } from '../validation/challenges.js'
 import { grade, ranked, qualify } from '../scoring/index.js'
 import { ensure } from '../../utils/http.js'
@@ -8,7 +8,7 @@ export const playable = (e) =>
   (e.status === 'open' || (e.status === 'scheduled' && Date.now() >= e.start)) &&
   Date.now() < e.end
 export const current = (user, event) =>
-  Enrollment.findOne({ studentId: user._id, eventId: event._id, current: true })
+  (user.practice ? Practice : Enrollment).findOne({ studentId: user._id, eventId: event._id, current: true })
 export const level = (a) => a?.progress.levels.at(-1)
 export const game = (a) => level(a)?.games.find((g) => g.status === 'playing')
 export const visible = (a) => {
@@ -23,10 +23,10 @@ export const visible = (a) => {
     }
   return { ...obj, serverTime: Date.now() }
 }
-export async function enroll(user, competitionId) {
+export async function enroll(user, competitionId, restart = false) {
   const event = await activeEvent()
   ensure(
-    event.registration &&
+    user.practice || event.registration &&
       !event.published &&
       !event.publishing &&
       !['closed', 'archived'].includes(event.status),
@@ -34,6 +34,9 @@ export async function enroll(user, competitionId) {
     409,
   )
   ensure(await Competition.exists({ _id: competitionId, enabled: true }), 'Competition unavailable')
+  const Attempts = user.practice ? Practice : Enrollment
+  if (restart && user.practice)
+    await Practice.deleteOne({ studentId: user._id, eventId: event._id, current: true })
   const existing = await current(user, event)
   ensure(!existing?.isLocked, 'Competition locked for this event', 409)
   if (existing) {
@@ -41,10 +44,10 @@ export async function enroll(user, competitionId) {
     existing.selectedAt = new Date()
     return existing.save()
   }
-  const last = await Enrollment.findOne({ studentId: user._id, eventId: event._id }).sort(
+  const last = await Attempts.findOne({ studentId: user._id, eventId: event._id }).sort(
     '-attemptNumber',
   )
-  return Enrollment.create({
+  return Attempts.create({
     studentId: user._id,
     eventId: event._id,
     competitionId,
@@ -58,7 +61,7 @@ export async function enroll(user, competitionId) {
 }
 export async function start(user, id) {
   const event = await activeEvent()
-  ensure(playable(event), 'This event is not open', 409)
+  ensure(user.practice || playable(event), 'This event is not open', 409)
   const a = await current(user, event)
   ensure(a && ['ready', 'qualified'].includes(a.status), 'No available level', 409)
   const l = await Level.findOne({
@@ -101,7 +104,7 @@ export async function start(user, id) {
     score: 0,
     games: assigned,
   })
-  if (!a.slot && event.capacity) {
+  if (!user.practice && !a.slot && event.capacity) {
     const slots = new Set(await Enrollment.distinct('slot', { eventId: event._id, current: true }))
     const free = Array.from({ length: event.capacity }, (_, i) => i + 1).filter((i) => !slots.has(i))
     while (free.length) {
@@ -159,7 +162,7 @@ export async function expire(a) {
     try {
       await a.save()
     } catch (e) {
-      if (e.name === 'VersionError') return expire(await Enrollment.findById(a._id))
+      if (e.name === 'VersionError') return expire(await a.constructor.findById(a._id))
       throw e
     }
   }

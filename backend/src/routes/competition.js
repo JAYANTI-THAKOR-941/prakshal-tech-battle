@@ -12,7 +12,7 @@ export const router = Router()
 const student = [auth, role('student')]
 export async function stats(event) {
   const [registered, attempts] = await Promise.all([
-    db.User.countDocuments({ role: 'student' }),
+    db.User.countDocuments({ role: 'student', practice: { $ne: true } }),
     db.Enrollment.find({ eventId: event._id, current: true }).select('-progress.levels.games').lean(),
   ])
   const count = (f) => attempts.filter(f).length
@@ -115,7 +115,8 @@ router.get('/certificates/:id/download', auth, async (req, res) => {
   res.send(await pdf(c))
 })
 router.get('/students/results', ...student, async (req, res) => {
-  const attempts = await db.Enrollment.find({ studentId: req.user.id })
+  const Attempts = req.user.practice ? db.Practice : db.Enrollment
+  const attempts = await Attempts.find({ studentId: req.user.id })
     .sort('-createdAt')
     .populate('eventId', 'year name')
   res.json(attempts.map(engine.visible))
@@ -123,6 +124,10 @@ router.get('/students/results', ...student, async (req, res) => {
 router.post('/students/visibility', ...student, async (req, res) => {
   await db.audit(req.user, 'Arena tab hidden')
   res.json({ ok: true })
+})
+router.post('/practice/:id/restart', ...student, async (req, res) => {
+  ensure(req.user.practice === true, 'Practice account required', 403)
+  res.json(engine.visible(await engine.enroll(req.user, req.params.id, true)))
 })
 router.post('/competitions/:id/enroll', ...student, async (req, res) => {
   res.json(engine.visible(await engine.enroll(req.user, req.params.id)))
@@ -143,7 +148,7 @@ router.get(
   async (req, res) => {
     const a = await getAttempt(req)
     const data = engine.visible(a)
-    if (data?.isLocked)
+    if (!req.user.practice && data?.isLocked)
       data.liveRank = (await engine.board(await db.activeEvent(), a.competitionId)).find(
         (r) => String(r.id) === a.id,
       )?.rank

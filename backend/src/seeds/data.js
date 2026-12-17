@@ -141,6 +141,29 @@ export async function seed(test = false) {
       env.ADMIN_NAME || 'Academy Admin',
       'ADMIN',
     )
+  if (!test && env.PRACTICE_SEED_PASSWORD) {
+    const email = 'battle.qa26@example.test'
+    const password = env.PRACTICE_SEED_PASSWORD
+    const existing = await db.User.findOne({ email })
+    if (!existing && password.length >= 12 && Buffer.byteLength(password) <= 72) {
+      try {
+        await db.User.create({
+          email,
+          passwordHash: await bcrypt.hash(password, 12),
+          fullName: 'Practice Tester',
+          rollNumber: 'PTB-QA26',
+          role: 'student',
+          practice: true,
+        })
+      } catch (err) {
+        if (err.code !== 11000) throw err
+      }
+    }
+    const tester = await db.User.findOne({ email, practice: true, isActive: true }).select('+passwordHash')
+    if (tester && await bcrypt.compare(password, tester.passwordHash))
+      console.log('Practice account ready')
+    else console.warn('Practice seed skipped or credentials changed')
+  }
   if (!test && !prod)
     for (let i = 1; i <= 2; i++)
       await account(

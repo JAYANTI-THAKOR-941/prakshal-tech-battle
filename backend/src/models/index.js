@@ -17,6 +17,7 @@ export const User = define('User', {
   batch: String,
   passwordHash: { ...required, select: false },
   role: { type: String, enum: ['admin', 'student'], default: 'student' },
+  practice: { type: Boolean, immutable: true },
   profileImage: String,
   isActive: { type: Boolean, default: true },
   lastLogin: Date,
@@ -163,6 +164,8 @@ export const Enrollment = define(
     [{ status: 1, deadline: 1 }],
   ],
 )
+// Keep practice submissions out of official rankings, capacity, and certificates.
+export const Practice = model('Practice', Enrollment.schema.clone())
 export const Certificate = define('Certificate', {
   certificateId: unique,
   enrollmentId: { ...ref('Enrollment'), unique: true },

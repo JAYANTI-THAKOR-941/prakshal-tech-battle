@@ -66,7 +66,7 @@ export default function Auth() {
       go(
         admin
           ? '/admin/dashboard'
-          : signup || !(await http.get('/enrollments/current'))
+          : !result.practice && (signup || !(await http.get('/enrollments/current')))
             ? '/choose-competition'
             : '/dashboard',
         { replace: true },

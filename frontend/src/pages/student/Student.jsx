@@ -199,7 +199,7 @@ function Journey({ a, detail }) {
     <div className="stack">
       <div className={'card focusCard ' + c._id}>
         <div>
-          <span className="eyebrow">{site.open ? 'Competition open' : 'Competition closed'}</span>
+          <span className="eyebrow">{user.practice ? 'Practice mode' : site.open ? 'Competition open' : 'Competition closed'}</span>
           <h2 className="my-2">{c.name}</h2>
           <p>
             {user.fullName}
@@ -209,7 +209,7 @@ function Journey({ a, detail }) {
             {winner
               ? 'Competition winner! You cleared all three levels.'
               : a.result
-                ? 'Eliminated • Your official attempt has ended.'
+                ? user.practice ? 'Practice ended. Try again above.' : 'Eliminated • Your official attempt has ended.'
                 : playing
                   ? 'Level ' + last.number + ' in progress'
                   : last
@@ -222,15 +222,15 @@ function Journey({ a, detail }) {
                 <Link className="btn small" to="/student/results">
                   View results
                 </Link>
-                <Link className="link" to="/student/certificates">
+                {!user.practice && <Link className="link" to="/student/certificates">
                   Certificates →
-                </Link>
+                </Link>}
               </>
             ) : (
               <button
                 className="btn"
                 onClick={start}
-                disabled={busy || (!playing && (!canStart || !site.open || !c.enabled))}
+                disabled={busy || (!playing && (!canStart || (!user.practice && !site.open) || !c.enabled))}
               >
                 <Play size={16} />
                 {playing
@@ -240,7 +240,7 @@ function Journey({ a, detail }) {
                     : 'Start Competition'}
               </button>
             )}
-            {!a.isLocked && (
+            {!user.practice && !a.isLocked && (
               <Link to="/choose-competition" className="link">
                 Change competition
               </Link>
@@ -325,6 +325,34 @@ function Journey({ a, detail }) {
     </div>
   )
 }
+function PracticeControls({ attempt }) {
+  const { site } = store()
+  const [busy, setBusy] = useState(false)
+  async function restart(id) {
+    if (attempt && !window.confirm('Replace your current practice run and return to Level 1?')) return
+    setBusy(true)
+    try {
+      await http.post('/practice/' + id + '/restart')
+      window.location.replace('/dashboard')
+    } catch (error) {
+      warn(error)
+      setBusy(false)
+    }
+  }
+  return (
+    <section className="card mb-5">
+      <h3>Practice mode · Unlimited attempts</h3>
+      <p>Choose a competition to start from Level 1. Practice scores stay off the leaderboard.</p>
+      <div className="row flex-wrap mt-3">
+        {site.competitions.filter((c) => c.enabled).map((c) => (
+          <button key={c._id} className="btn small" disabled={busy} onClick={() => restart(c._id)}>
+            {attempt ? 'Restart' : 'Choose'} {c.name}
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
 export default function Student() {
   const { section } = useParams(),
     { user } = store()
@@ -334,6 +362,7 @@ export default function Student() {
     : 'Welcome, ' + user.fullName.split(' ')[0]
   return (
     <Panel links={links} title={title}>
+      {user.practice && !section && !err && a !== undefined && <PracticeControls attempt={a} />}
       {err ||
         (section === 'settings' || section === 'profile' ? (
           <Profile key={section} settings={section === 'settings'} />
@@ -343,6 +372,8 @@ export default function Student() {
           <Records key={section} certs={section === 'certificates'} />
         ) : a === undefined ? (
           <Loading />
+        ) : !a && user.practice ? (
+          section ? <Link className="btn" to="/dashboard">Choose practice</Link> : null
         ) : !a ? (
           <Link className="btn" to="/choose-competition">
             Choose Your Battle <ArrowRight />
