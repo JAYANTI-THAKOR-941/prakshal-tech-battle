@@ -11,10 +11,13 @@ export default function Assembly({ v, s, set }) {
     [selected, select] = useState(v.inventory[0]),
     [angle, turn] = useState(0)
   const fitted = v.slots.filter((_, i) => s[i]).length
+  const dependencies = [[], [], [1], [2], [], [], [0], [], [0], [0, 7, 8], [0, 6], [0]]
+  const ready = fitted === v.slots.length
+  const status = s.boot ? (s.post ? 'POST passed' : 'POST halted') : ready ? (s.inspect ? 'Ready to power on' : 'Inspection required') : 'Assembly in progress'
   function attach(part, i) {
     if (s.boot) return toast.error('Turn off the simulated PC first')
     if (!part) return
-    const deps = [[], [], [1], [2], [], [], [0], [], [0], [0, 7, 8], [0, 6], [0]][i]
+    const deps = dependencies[i]
     if (deps.some((k) => !s[k]))
       return toast.error(
         'Install first • ' +
@@ -56,6 +59,13 @@ export default function Assembly({ v, s, set }) {
   }
   return (
     <Workspace assign={attach}>
+      <section className="card stack mb-3" aria-label="Build progress">
+        <div className="row spread flex-wrap"><h3>PC Assembly Workbench</h3><b className="pill">{status}</b></div>
+        <p>{v.brief}</p>
+        <progress max={v.slots.length} value={fitted} aria-label="Installed components" />
+        <div className="row spread flex-wrap"><small>{fitted} of {v.slots.length} components installed</small><small>{Math.round(fitted * 100 / v.slots.length)}% complete</small></div>
+        <small>Install compatible parts → Inspect the build → Power on and verify POST.</small>
+      </section>
       <div className="assembly">
         <div>
           <div className="row spread mb-2">
@@ -84,17 +94,20 @@ export default function Assembly({ v, s, set }) {
           </div>
         </div>
         <div>
-          <h4>Snap to slot</h4>
+          <h4>Installation slots</h4>
+          <small>Select a component or drag it into its matching slot.</small>
           <div className="slots">
             {v.slots.map((x, i) => (
               <Drop key={x} id={i} className={s[i] ? 'active' : ''} onClick={() => attach(selected, i)}>
                 {s[i] ? '✓ ' + s[i] : x}
+                {!s[i] && dependencies[i].some((k) => !s[k]) && <small> • Prerequisite pending</small>}
               </Drop>
             ))}
           </div>
         </div>
       </div>
-      <h4 className="my-3">Inventory</h4>
+      <h4 className="my-3">Component inventory</h4>
+      <p aria-live="polite">Selected: <b>{selected || 'No component selected'}</b></p>
       <div className="options">
         {v.inventory
           .filter((x) => !Object.values(s).includes(x))
@@ -107,7 +120,7 @@ export default function Assembly({ v, s, set }) {
       <div className="row mt-4 flex-wrap">
         <button
           className="btn small outline"
-          disabled={s.boot}
+          disabled={s.boot || !ready}
           onClick={() => set({ ...s, inspect: true })}
         >
           <MonitorCheck />
@@ -115,7 +128,7 @@ export default function Assembly({ v, s, set }) {
         </button>
         <button
           className="btn small"
-          onClick={() => set({ ...s, boot: !s.boot, post: !s.boot && fitted === 12 && s.inspect })}
+          onClick={() => set({ ...s, boot: !s.boot, post: !s.boot && ready && s.inspect })}
         >
           <Power />
           {s.boot ? 'Power down' : 'Start PC'}
