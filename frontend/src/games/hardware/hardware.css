@@ -1,0 +1,331 @@
+.pan {
+  max-height: 395px;
+  overflow: auto;
+  background: #ecf1ec;
+  border-radius: 12px;
+  touch-action: none;
+  cursor: move;
+}
+.mainboard {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: none;
+  background: url(/images/games/components.webp) 66.66667% 0/400% 400%;
+  margin: auto;
+}
+.spot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  gap: 3px;
+}
+.mainboard .drop {
+  border-radius: 50%;
+  background: #e7ffc7eb;
+  width: 33px;
+  height: 33px;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px #0006;
+  font-weight: 700;
+}
+.spot small {
+  color: white;
+  font-size: 10px;
+  background: #14271e;
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+.backplate {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 32px 12px;
+  background: linear-gradient(#839197, #cfd9dd, #84949c);
+  border: 6px ridge #4c5256;
+}
+.backplate .spot {
+  position: static;
+  transform: none;
+}
+.backplate .drop {
+  border: 0;
+  background: #b3bfc6;
+  box-shadow: inset 1px 1px 6px #34424566;
+  width: 100%;
+  min-height: 70px;
+}
+.socket {
+  display: grid;
+  place-items: center;
+  background: #19212b;
+  box-shadow:
+    0 0 0 3px #e4eaec,
+    0 0 0 5px #515960;
+  width: 46px;
+  height: 18px;
+  position: relative;
+}
+.socket.usb i {
+  width: 85%;
+  height: 35%;
+  background: #3091db;
+  margin-top: -7px;
+}
+.socket.typec {
+  width: 32px;
+  height: 13px;
+  border-radius: 12px;
+}
+.socket.typec i,
+.socket.dp i,
+.socket.hdmi i {
+  width: 80%;
+  height: 3px;
+  background: #bbb;
+}
+.socket.hdmi {
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 80% 100%, 20% 100%, 0 55%);
+}
+.socket.dp {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 15% 100%, 0 65%);
+}
+.vga,
+.ps,
+.power {
+  grid-template-columns: repeat(5, 1fr);
+  background: #2661a0;
+  height: 26px;
+  padding: 4px;
+  border-radius: 4px;
+}
+.vga i,
+.ps i {
+  width: 4px;
+  height: 4px;
+  background: #121212;
+  border-radius: 50%;
+}
+.ps,
+.jack {
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  background: #904da8;
+  grid-template-columns: repeat(3, 1fr);
+}
+.jack {
+  width: 16px;
+  height: 16px;
+  background: #18232b;
+  box-shadow: 0 0 0 7px #77c76d;
+}
+.power {
+  background: #202122;
+  grid-template-columns: repeat(3, 1fr);
+  height: 30px;
+}
+.power i {
+  background: #ddd;
+  width: 4px;
+  height: 10px;
+}
+.power i:nth-child(2) {
+  transform: translateY(-5px);
+}
+.memory {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+.memory button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-height: 110px;
+  border: 2px solid #50824a;
+  background: repeating-linear-gradient(45deg, #194e32 0 8px, #1b5538 8px 16px);
+  font: 600 22px Poppins;
+  color: white;
+  border-radius: 12px;
+}
+.memory .picture {
+  width: 90px;
+}
+.memory .paired,
+.memory .turned {
+  background: white;
+  color: var(--dark);
+  opacity: 1;
+  font-size: 14px;
+  animation: flip 0.34s ease;
+}
+.memory .paired {
+  border-color: #81c94c;
+  background: #eefbe5;
+}
+@keyframes flip {
+  from {
+    transform: rotateY(90deg);
+  }
+}
+.ram {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+  gap: 8px;
+}
+.ram button {
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+}
+.dimm {
+  height: 30px;
+  background: repeating-linear-gradient(90deg, #152621 0 12%, #137345 12% 15%);
+  border: 4px solid #195534;
+  border-bottom-color: #dbb346;
+  position: relative;
+}
+.dimm:after {
+  position: absolute;
+  content: '';
+  background: white;
+  width: 4px;
+  height: 9px;
+  bottom: -5px;
+  left: var(--notch);
+}
+.drive .picture {
+  width: 72px;
+}
+.drive > div {
+  flex: 1;
+  gap: 4px;
+}
+.drive {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+.assembly {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.assembly > div {
+  min-width: 0;
+}
+.case {
+  height: 310px;
+  border-radius: 12px;
+  background: radial-gradient(#506971, #17272e);
+  overflow: hidden;
+}
+.caseFlat {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #203f42;
+  padding: 14px;
+  gap: 5px;
+  transition: transform 0.3s;
+}
+.caseFlat span {
+  display: grid;
+  place-items: center;
+  color: #c3d1d7;
+  border: 1px dashed #80989b;
+  font-size: 11px;
+}
+.caseFlat .installed {
+  background: #44904c;
+}
+.slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.slots .drop {
+  font-size: 12px;
+  padding: 6px;
+  min-height: 42px;
+}
+.bios {
+  border-radius: 12px;
+  background: #122e53;
+  padding: 22px;
+  color: #f1fbff;
+  font-family: var(--mono);
+}
+.bios h4 {
+  margin-bottom: 20px;
+}
+.bios .options {
+  justify-content: flex-start;
+  margin-bottom: 25px;
+}
+.bios .options button {
+  background: #1f4374;
+  color: white;
+  border: none;
+  font-size: 13px;
+  padding: 8px;
+}
+.bios .options .active {
+  background: #e9f5ff;
+  color: #132c51;
+}
+.bios pre {
+  margin-bottom: 22px;
+  white-space: pre-wrap;
+}
+.desktopSim {
+  background: linear-gradient(120deg, #045474, #238a76);
+  color: white;
+  border-radius: 11px;
+  padding: 50px;
+  display: grid;
+  gap: 12px;
+  place-items: center;
+}
+.booted {
+  animation: boot 1s both;
+}
+@keyframes boot {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (min-width: 1200px) {
+  .mainboard {
+    max-width: 720px;
+  }
+}
+@media (max-width: 680px) {
+  .assembly {
+    grid-template-columns: 1fr;
+  }
+  .memory {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .memory button {
+    font-size: 15px;
+    min-height: 85px;
+  }
+  .memory .picture {
+    width: 62px;
+  }
+  .socket {
+    scale: 0.75;
+  }
+  .drive .picture {
+    display: none;
+  }
+  .game .drive {
+    display: block;
+  }
+}

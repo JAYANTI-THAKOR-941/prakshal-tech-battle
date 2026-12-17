@@ -232,7 +232,10 @@ function Play({ initial, done }) {
           </small>
         </aside>
         <section className="stage">
-          <Game {...{ v, s, set, remaining }} />
+          <Game
+            {...{ v, s, set, remaining }}
+            test={(state) => http.post(path + '/test', { ...payload(), state })}
+          />
         </section>
         <aside>
           <h4>Level objectives</h4>
