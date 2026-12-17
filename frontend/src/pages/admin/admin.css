@@ -1,0 +1,44 @@
+.management {
+  padding: 20px;
+  min-width: 0;
+}
+.management .filters select,
+.management .filters input:not([type]) {
+  width: auto;
+  max-width: 100%;
+}
+.management td,
+.management th {
+  padding: 10px;
+  font-size: 13px;
+}
+.management .icon {
+  width: 31px;
+  height: 31px;
+}
+.management .icon svg {
+  width: 16px;
+}
+.management .yes {
+  color: #3e8619;
+  font-weight: 700;
+}
+.management .scroll {
+  max-height: 70dvh;
+}
+.management th {
+  position: sticky;
+  top: 0;
+}
+.management td:first-child {
+  max-width: none;
+}
+.management label.btn {
+  cursor: pointer;
+}
+.management .scroll:fullscreen {
+  background: white;
+}
+.management textarea {
+  min-height: 90px;
+}

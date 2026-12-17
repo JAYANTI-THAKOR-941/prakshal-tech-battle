@@ -6,5 +6,5 @@
 - [x] 4. Student dashboard and arena
 - [x] 5. Network Warriors
 - [x] 6. Hardware Heroes
-- [ ] 7. Administration and live operations
+- [x] 7. Administration and live operations
 - [ ] 8. Quality checks, deployment preparation and documentation

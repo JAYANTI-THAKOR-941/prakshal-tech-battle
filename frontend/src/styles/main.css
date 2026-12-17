@@ -401,7 +401,8 @@ small {
 }
 .copy h1 {
   font-weight: 800;
-  letter-spacing: -0.052em;
+  letter-spacing: -0.04em;
+  word-spacing: 0.035em;
   font-size: clamp(56px, 5.8vw, 87px);
   line-height: 1.035;
   color: #132d1b;
@@ -426,7 +427,7 @@ small {
   transform: rotate(-7deg) translateY(-0.28em);
   box-shadow: 0 3px 0 #edaf22;
   vertical-align: middle;
-  margin-left: -0.14em;
+  margin-left: 0.04em;
 }
 .copy h2 {
   font-size: clamp(19px, 1.8vw, 27px);
