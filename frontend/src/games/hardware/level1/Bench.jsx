@@ -4,6 +4,52 @@ import Mainboard from '../level2/Mainboard'
 import { Drag, Drop, Workspace, Picture } from '../../shared/Activities'
 import { duration } from '../../../api'
 const ports = ['usb', 'typec', 'hdmi', 'vga', 'dp', 'ps', 'jack', 'power']
+const portPhotos = {
+  "usb": [
+    "https://media.rs-online.com/t_large/Y2671762-01.jpg",
+    "https://media.rs-online.com/image/upload/bo_1.5px_solid_white%2Cb_auto%2Cc_pad%2Cdpr_2%2Cf_auto%2Ch_399%2Cq_auto%2Cw_710/c_pad%2Ch_399%2Cw_710/Y2596791-01?pgw=1"
+  ],
+  "typec": [
+    "https://media.rs-online.com/F8950552-01.jpg",
+    "https://media.rs-online.com/Y2725360-01.jpg"
+  ],
+  "hdmi": [
+    "https://media.digikey.com/Photos/FCI%20Photos/10029449-111RLF.JPG",
+    "https://kr.element14.com/productimages/large/en_GB/2112524-40.jpg"
+  ],
+  "vga": [
+    "https://images.tcdn.com.br/img/img_prod/672486/conector_db15_femea_solda_fio_vga_180o_2551_2_aadcdc3c028d5f70dbc824bd2d9c1c4a.jpg",
+    "https://www.motorobit.com/dr15p-vga-d-sub-15-pin-disi-konnektor-90c-pcb-tipi-diger-konnektorler-motorobit-56194-44-B.jpg"
+  ],
+  "dp": [
+    "https://res.cloudinary.com/rsc/image/upload/b_rgb%3AFFFFFF%2Cc_pad%2Cdpr_1.0%2Cf_auto%2Cq_auto%2Cw_700/c_pad%2Cw_700/F8007021-01",
+    "https://www.newark.com/productimages/large/en_US/25AM8499-40.jpg"
+  ],
+  "ps": [
+    "https://i.ebayimg.com/images/g/YxMAAOSw-G1jJDJi/s-l400.jpg",
+    "https://ae01.alicdn.com/kf/H762ed438b18c4cea9a9db406c392582aH/10PCS-Keyboard-socket-PS2-6P-purple-green-mouse-socket-6-pin-Connector.jpg"
+  ],
+  "jack": [
+    "https://shop.inforbatista.pt/13122-large_default/female-connector-for-panel-35-mm-stereo-jack.jpg",
+    "https://res.cloudinary.com/rsc/image/upload/b_rgb%3AFFFFFF%2Cc_pad%2Cdpr_1.0%2Cf_auto%2Cq_auto%2Cw_700/c_pad%2Cw_700/F6659585-01"
+  ],
+  "power": [
+    "https://probots.co.in/pub/media/catalog/product/cache/ca2cd736c0c15942c77daffc8cf27b66/p/r/pro2770_1-1.jpg",
+    "https://www.cetronic.es/sqlcommerce/ficheros/dk_93/productos/999127085-5.jpg"
+  ]
+}
+function PortPicture({ type }) {
+  const [source, retry] = useState(0)
+  const url = portPhotos[type]?.[source]
+  if (url) return <img src={url} referrerPolicy="no-referrer" alt="" draggable={false}
+    className="port-photo" onError={() => retry((n) => n + 1)} />
+  return (
+    <span className={'socket ' + type} aria-hidden="true">
+      {Array.from({length: type === 'vga' ? 15 : type === 'ps' ? 6 : type === 'power' ? 3 : 1},
+        (_, i) => <i key={i} />)}
+    </span>
+  )
+}
 const spots = [
   [46, 33],
   [72, 35],
@@ -49,7 +95,7 @@ export function Panel({ v, s, set }) {
   return (
     <Workspace assign={place}>
       <div className="row spread mb-3">
-        <strong>{port ? 'Rear I/O panel' : 'ATX mainboard'}</strong>
+        <strong>{port ? 'Hardware port photographs' : 'ATX mainboard'}</strong>
         <div className="row">
           <button className="icon" aria-label="Zoom out" onClick={() => zoom(Math.max(1, scale - 0.25))}>
             <ZoomOut />
@@ -88,14 +134,7 @@ export function Panel({ v, s, set }) {
                   className={tagged !== -1 ? 'active' : ''}
                 >
                   {port ? (
-                    <span className={'socket ' + x}>
-                      {Array.from(
-                        { length: x === 'vga' ? 15 : x === 'ps' ? 6 : x === 'power' ? 3 : 1 },
-                        (_, i) => (
-                          <i key={i} />
-                        ),
-                      )}
-                    </span>
+                    <span className="port-image"><PortPicture type={x} /></span>
                   ) : (
                     n + 1
                   )}

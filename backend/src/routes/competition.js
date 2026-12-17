@@ -129,6 +129,11 @@ router.post('/practice/:id/restart', ...student, async (req, res) => {
   ensure(req.user.practice === true, 'Practice account required', 403)
   res.json(engine.visible(await engine.enroll(req.user, req.params.id, true)))
 })
+router.post('/practice/levels/:id/start', ...student, async (req, res) => {
+  ensure(req.user.practice === true, 'Practice account required', 403)
+  const selection = z.object({ gameId: str.optional() }).strict().parse(req.body || {})
+  res.json(engine.visible(await engine.start(req.user, req.params.id, selection)))
+})
 router.post('/competitions/:id/enroll', ...student, async (req, res) => {
   res.json(engine.visible(await engine.enroll(req.user, req.params.id)))
   req.changed()

@@ -338,3 +338,25 @@
     display: block;
   }
 }
+
+/* Port Finder: photographs fit each numbered drop target without revealing its name. */
+.backplate:has(.port-image) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  background: #eef4eb;
+  border: 1px solid #d4dfd0;
+  border-radius: 12px;
+  padding: 12px;
+}
+.backplate .spot:has(.port-image) { min-width: 0; }
+.backplate .drop:has(.port-image) {
+  padding: 6px;
+  min-height: 100px;
+  background: white;
+  border: 1px solid #d0dfcb;
+  box-shadow: none;
+}
+.backplate .drop.active:has(.port-image) { border: 2px solid #68b82e; background: #eaf8e2; }
+.port-image { display: grid; place-items: center; width: 100%; min-height: 86px; }
+.port-image .port-photo { display:block; width:100%; height:86px; object-fit:contain; border-radius:5px; }
+@media (min-width: 960px) { .backplate:has(.port-image) { grid-template-columns:repeat(4,minmax(0,1fr)); } }

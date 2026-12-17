@@ -59,21 +59,30 @@ export async function enroll(user, competitionId, restart = false) {
     progress: { levels: [], totalScore: 0, totalTime: 0 },
   })
 }
-export async function start(user, id) {
+export async function start(user, id, selection) {
+  const practice = user.practice === true
+  const freshPractice = selection !== undefined
+  if (freshPractice) ensure(practice, 'Practice account required', 403)
   const event = await activeEvent()
   ensure(user.practice || playable(event), 'This event is not open', 409)
-  const a = await current(user, event)
-  ensure(a && ['ready', 'qualified'].includes(a.status), 'No available level', 409)
-  const l = await Level.findOne({
+  let a = await current(user, event)
+  if (!freshPractice)
+    ensure(a && ['ready', 'qualified'].includes(a.status), 'No available level', 409)
+  const l = await Level.findOne(freshPractice ? { _id: id } : {
     _id: id,
     competitionId: a.competitionId,
     number: a.progress.levels.length + 1,
   })
-  ensure(l && (await Competition.exists({ _id: a.competitionId, enabled: true })), 'Level locked', 403)
-  const games = await Game.find({ levelId: id, enabled: true }).sort('order')
+  ensure(l, 'Level locked', 403)
+  ensure(await Competition.exists({ _id: l.competitionId, ...(!practice && { enabled: true }) }), 'Competition unavailable', 403)
+  const games = await Game.find({
+    levelId: id,
+    ...(!practice && { enabled: true }),
+    ...(selection?.gameId && { _id: selection.gameId }),
+  }).sort('order')
   ensure(
-    games.length && games.reduce((s, g) => s + g.marks, 0) >= l.pass,
-    'Ask the administrator to check level marks',
+    games.length && (practice || games.reduce((s, g) => s + g.marks, 0) >= l.pass),
+    'No available challenges for this selection',
   )
   const assigned = await Promise.all(
     games.map(async (g, i) => ({
@@ -89,10 +98,24 @@ export async function start(user, id) {
   )
   const now = new Date()
   assigned[0].startedAt = now
+  // Replace only this account's practice workspace, after challenge generation succeeds.
+  if (freshPractice) {
+    if (!a) a = new Practice({ studentId: user._id, eventId: event._id, current: true, attemptNumber: 0 })
+    a.set({
+      competitionId: l.competitionId,
+      selectedAt: now,
+      startedAt: now,
+      completedAt: undefined,
+      result: undefined,
+      slot: undefined,
+      attemptNumber: (a.attemptNumber || 0) + 1,
+      progress: { levels: [], totalScore: 0, totalTime: 0 },
+    })
+  }
   a.startedAt ||= now
   a.isLocked = true
   a.status = 'playing'
-  a.deadline = new Date(+now + l.minutes * 60000)
+  a.deadline = practice ? undefined : new Date(+now + l.minutes * 60000)
   a.progress.levels.push({
     levelId: id,
     number: l.number,
@@ -140,9 +163,10 @@ export function finish(a, timeout = false, early = false) {
   l.timedOut = timeout
   a.deadline = undefined
   a.progress.totalTime += Math.max(0, at - l.startedAt)
+  const practice = a.constructor.modelName === 'Practice'
   const passed = qualify(l.score, l.pass)
-  l.status = passed ? 'qualified' : 'failed'
-  a.status = passed ? (l.number === 3 ? 'winner' : 'qualified') : 'eliminated'
+  l.status = practice ? 'completed' : passed ? 'qualified' : 'failed'
+  a.status = practice ? 'practice-complete' : passed ? (l.number === 3 ? 'winner' : 'qualified') : 'eliminated'
   if (a.status !== 'qualified') {
     a.completedAt = at
     a.result = {
@@ -157,7 +181,7 @@ export function finish(a, timeout = false, early = false) {
   }
 }
 export async function expire(a) {
-  if (a?.status === 'playing' && a.deadline <= new Date()) {
+  if (a?.status === 'playing' && a.constructor.modelName !== 'Practice' && a.deadline != null && a.deadline <= new Date()) {
     finish(a, true)
     try {
       await a.save()

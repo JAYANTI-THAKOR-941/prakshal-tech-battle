@@ -327,30 +327,61 @@ function Journey({ a, detail }) {
 }
 function PracticeControls({ attempt }) {
   const { site } = store()
+  const go = useNavigate()
   const [busy, setBusy] = useState(false)
-  async function restart(id) {
-    if (attempt && !window.confirm('Replace your current practice run and return to Level 1?')) return
+  const [track, setTrack] = useState(attempt?.competitionId || 'hardware')
+  const levels = site.levels.filter((l) => l.competitionId === track).sort((a, b) => a.number - b.number)
+  async function play(id, gameId) {
     setBusy(true)
     try {
-      await http.post('/practice/' + id + '/restart')
-      window.location.replace('/dashboard')
+      await http.post('/practice/levels/' + id + '/start', gameId ? { gameId } : {})
+      go('/arena')
     } catch (error) {
       warn(error)
+    } finally {
       setBusy(false)
     }
   }
+  const last = attempt?.progress.levels.at(-1)
   return (
-    <section className="card mb-5">
-      <h3>Practice mode · Unlimited attempts</h3>
-      <p>Choose a competition to start from Level 1. Practice scores stay off the leaderboard.</p>
-      <div className="row flex-wrap mt-3">
-        {site.competitions.filter((c) => c.enabled).map((c) => (
-          <button key={c._id} className="btn small" disabled={busy} onClick={() => restart(c._id)}>
-            {attempt ? 'Restart' : 'Choose'} {c.name}
-          </button>
-        ))}
-      </div>
-    </section>
+    <div className="stack mb-5">
+      <section className="card">
+        <h3>Practice mode · All levels unlocked</h3>
+        <p>Practice without a countdown, qualifying score or attempt limit. Your marks stay separate from official results.</p>
+        <div className="row flex-wrap mt-3">
+          {site.competitions.map((c) => (
+            <button key={c._id} className={'btn small ' + (track === c._id ? '' : 'outline')}
+              aria-pressed={track === c._id} disabled={busy} onClick={() => setTrack(c._id)}>
+              {c.name}
+            </button>
+          ))}
+        </div>
+      </section>
+      {last && (
+        <section className="card">
+          <h4>{last.name} · Current practice</h4>
+          <p>{attempt.progress.totalScore} marks · {last.games.filter((g) => g.status === 'submitted').length}/{last.games.length} submitted</p>
+          {attempt.status === 'playing' && <Link className="btn small mt-2" to="/arena">Resume practice</Link>}
+        </section>
+      )}
+      <p className="muted">Start a full level or any individual game. A new selection replaces your current practice run.</p>
+      {levels.map((l) => (
+        <section key={l._id} className="card stack">
+          <div className="row spread flex-wrap">
+            <div><span className="eyebrow">Level {l.number}</span><h3>{l.name}</h3></div>
+            <button className="btn small" disabled={busy} onClick={() => play(l._id)}>Play full level</button>
+          </div>
+          <div className="stack">
+            {site.games.filter((g) => g.levelId === l._id).sort((a, b) => a.order - b.order).map((g) => (
+              <button key={g._id} className="btn outline small row spread" disabled={busy}
+                onClick={() => play(l._id, g._id)}>
+                <span>{g.name} · {g.marks} marks</span><Play size={16} />
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
   )
 }
 export default function Student() {
@@ -372,7 +403,7 @@ export default function Student() {
           <Records key={section} certs={section === 'certificates'} />
         ) : a === undefined ? (
           <Loading />
-        ) : !a && user.practice ? (
+        ) : user.practice ? (
           section ? <Link className="btn" to="/dashboard">Choose practice</Link> : null
         ) : !a ? (
           <Link className="btn" to="/choose-competition">

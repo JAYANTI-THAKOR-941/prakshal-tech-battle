@@ -31,6 +31,7 @@ function sound() {
 }
 const current = (a) => a?.progress.levels.at(-1)?.games.find((g) => g.status === 'playing')
 function Result({ attempt: a, previous, proceed }) {
+  const practice = store((x) => x.user?.practice === true)
   const l = a.progress.levels.at(-1),
     winner = a.status === 'winner',
     more = a.status === 'playing'
@@ -51,7 +52,9 @@ function Result({ attempt: a, previous, proceed }) {
         <h2>
           {more
             ? 'Game completed'
-            : winner
+            : practice
+              ? 'Practice completed'
+              : winner
               ? 'Competition winner!'
               : a.status === 'qualified'
                 ? 'Level qualified'
@@ -66,7 +69,7 @@ function Result({ attempt: a, previous, proceed }) {
           Level {l.number} • {l.score} marks
         </h3>
         <p>
-          Total {a.progress.totalScore} marks • Pass at {l.pass} for this level
+          Total {a.progress.totalScore} marks · {practice ? 'Practice only' : 'Pass at ' + l.pass + ' for this level'}
         </p>
         {more ? (
           <button className="btn" onClick={proceed}>
@@ -74,7 +77,7 @@ function Result({ attempt: a, previous, proceed }) {
           </button>
         ) : (
           <Link className="btn" to="/dashboard">
-            {a.result ? 'Final result summary' : 'Continue to Level ' + (l.number + 1)}
+            {practice ? 'Choose another practice' : a.result ? 'Final result summary' : 'Continue to Level ' + (l.number + 1)}
           </Link>
         )}
       </section>
@@ -86,8 +89,9 @@ function Play({ initial, done, offset }) {
     g = current(initial),
     v = g.challenge
 
+  const practice = store((x) => x.user?.practice === true)
   const time = useNow(),
-    remaining = Math.max(0, new Date(l.deadline) - time - offset)
+    remaining = practice ? Infinity : Math.max(0, new Date(l.deadline) - time - offset)
   const key = 'pending-' + g._id
   const [draft] = useState(() => JSON.parse(sessionStorage.getItem(key) || 'null'))
   const pending = draft?.rev > g.rev
@@ -165,7 +169,7 @@ function Play({ initial, done, offset }) {
   }, [])
   async function submit() {
     if (locked.current) return
-    if ((v.lab || v.activity) && remaining) {
+    if (!practice && (v.lab || v.activity) && remaining) {
       const blanks = v.activity === 'crossword'
         ? v.words.filter((word) => word.cells.some((cell) => !state.current[cell])).length
         : Array.from({ length: v.count }, (_, i) => state.current[i]).filter((x) => !x).length
@@ -234,7 +238,7 @@ function Play({ initial, done, offset }) {
           {v.image && <img src={v.image} alt="Challenge reference" />}
           <progress value={completed} max={l.games.length} />
           <small>
-            {completed} of {l.games.length} submitted • Pass {l.pass}
+            {completed} of {l.games.length} submitted · {practice ? 'Practice' : 'Pass ' + l.pass}
           </small>
         </aside>
         <section className="stage">

@@ -93,7 +93,7 @@ export const date = (v, time = true) =>
     ...(time && { hour: 'numeric', minute: '2-digit', hour12: true }),
   })
 export const duration = (ms) =>
-  [Math.floor(ms / 60000), Math.floor((ms / 1000) % 60)]
+  ms === Infinity ? 'Untimed' : [Math.floor(ms / 60000), Math.floor((ms / 1000) % 60)]
     .map((v) => String(Math.max(0, v)).padStart(2, '0'))
     .join(':')
 export function useNow() {
