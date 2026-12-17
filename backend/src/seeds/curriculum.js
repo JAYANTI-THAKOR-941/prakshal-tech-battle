@@ -15,11 +15,17 @@ export const tracks = [
   ],
 ]
 export const syllabus = [
-  ['Device Desk', 'Read each lab request. Pick the device or tool that does the job.'],
-  ['Cable & Link Lab', 'Choose the right cable, connector or troubleshooting step for each link.'],
-  ['Patch the Switch', 'Read the installation plan from left to right. Select a device, then select its numbered switch port.'],
-  ['IPv4 Setup', 'Use the address plan to configure all three devices. Enter complete IPv4 addresses in dotted decimal.'],
-  ['Network Check', 'Solve 20 questions on networking and troubleshooting. Review your selections before submitting.'],
+  ['Hardware Hunter', 'Find each requested part on the workbench. Select the image to tag it.'],
+  ['Network Device Detective', 'Use the service tickets and product pictures to identify each device.'],
+  [
+    'Match the Components',
+    'Patch each device to its job. Select a left terminal and then a right terminal.',
+  ],
+  [
+    'Cable Master',
+    'Fit each cable into its compatible port. Drag or select a plug and its destination.',
+  ],
+  ['Rapid Fire', 'Solve the short hardware and networking questions before the level clock expires.'],
   [
     'RJ45 Cable Puzzle',
     'Wire both plugs with contacts facing you, cable entering from below. Pin 1 is on the left. Crimp both ends and test the cable.',

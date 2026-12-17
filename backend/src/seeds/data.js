@@ -56,7 +56,8 @@ export async function seed(test = false) {
       })),
     )
     if (_id === 'networking') {
-      const oldNames = ['Hardware Hunter', 'Network Device Detective', 'Match the Components', 'Cable Master', 'Rapid Fire']
+      // Restore only the five renamed defaults without touching customized names.
+      const oldNames = ['Device Desk', 'Cable & Link Lab', 'Patch the Switch', 'IPv4 Setup', 'Network Check']
       await Promise.all(oldNames.map((name, i) =>
         db.Game.updateOne({ _id: 'n' + (i + 1), name },
           { $set: { name: syllabus[i][0], instructions: syllabus[i][1] } }),

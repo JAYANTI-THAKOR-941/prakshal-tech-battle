@@ -1,7 +1,6 @@
-import { networkLab } from './networkLab.js'
 import { randomInt } from 'node:crypto'
 import { Question, Scenario } from '../../models/index.js'
-import { hardware } from '../../seeds/curriculum.js'
+import { hardware, networking } from '../../seeds/curriculum.js'
 export function shuffle(a) {
   const out = [...a]
   for (let i = out.length - 1; i > 0; i--) {
@@ -102,20 +101,17 @@ export async function generate(game) {
   const mask = '255.255.255.0',
     ssid = 'Prakshal-' + randomInt(100, 1000)
   const target = pick(['NVMe SSD', 'USB recovery', 'SATA SSD'])
-  if (/^n[1-5]$/.test(id)) {
-    const questions = id === 'n5' ? await Question.aggregate([
-      { $match: { category: 'networking', options: { $type: 'array' } } },
-      { $sample: { size: 10 } },
-    ]) : []
-    return networkLab(view, shuffle, prefix, questions)
-  }
   switch (id) {
-    case 'h1': {
-      const ids = take(range(10), 8)
+    case 'h1':
+    case 'n1':
+    case 'n2': {
+      const net = id === 'n2'
+      const source = net ? range(7).map((i) => i + 10) : range(id === 'h1' ? 10 : 8)
+      const ids = take(source, net ? 7 : 8)
       view.pictures = shuffle(ids)
-      view.items = shuffle(ids).map((num, i) => {
+      view.items = take(ids, ids.length).map((num, i) => {
         key[i] = num
-        return hardware[num][0]
+        return net ? networking[num - 10][1] : hardware[num][0]
       })
       break
     }
@@ -126,8 +122,31 @@ export async function generate(game) {
       view.items.forEach((s, i) => (key[i] = source.indexOf(s)))
       break
     }
+    case 'n3':
     case 'h3':
-      pairs(take(hardware.slice(0, 14), 10))
+      pairs(
+        take(
+          id === 'n3' ? [...networking.slice(0, 7), ...hardware.slice(0, 4)] : hardware.slice(0, 14),
+          10,
+        ),
+      )
+      break
+    case 'n4':
+      pairs(
+        take(
+          [
+            ['Ethernet', 'RJ45'],
+            ['Fiber optic', 'LC duplex'],
+            ['Coaxial', 'F-type'],
+            ['HDMI', 'HDMI Type A'],
+            ['VGA', 'DE-15'],
+            ['USB', 'Type-A'],
+            ['SATA', '7-pin data'],
+            ['Console rollover', 'DB9 serial adapter'],
+          ],
+          8,
+        ),
+      )
       break
     case 'h4':
       pairs(
@@ -148,6 +167,16 @@ export async function generate(game) {
         12,
       )
       break
+    case 'n5': {
+      const questions = await Question.aggregate([
+        { $match: { category: { $in: ['hardware', 'networking'] } } },
+        { $sample: { size: 20 } },
+      ])
+      if (!questions.length) throw Error('No active questions')
+      fields(questions.map((q) => [q.prompt, q.answer, ...q.options]))
+      view.images = questions.map((q) => q.image)
+      break
+    }
     case 'h5': {
       const cards = shuffle(take(range(10), 10).flatMap((p) => [p, hardware[p][0]]))
       view.cards = cards
