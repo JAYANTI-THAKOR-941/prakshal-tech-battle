@@ -94,7 +94,7 @@ export function Countdown() {
   const now = useNow() + (clockOffset || 0),
     end = open ? e.end : e.start
   const left = Math.max(0, Math.ceil((new Date(end) - now) / 1000))
-  const active = open || (e.status === 'scheduled' && left)
+  const active = open || (e.status === 'scheduled' && left > 0)
   return (
     <div className="counter">
       <div className="row calendar">
@@ -151,13 +151,18 @@ export default function Hero() {
               Put your technical skills to the test through interactive hardware challenges, networking
               simulations and exciting real-world problem solving.
             </p>
+            <div className="hero-facts" aria-label="Competition format">
+              <span><b>02</b> Competition tracks</span>
+              <span><b>03</b> Progressive levels</span>
+              <span><b>30</b> Practical challenges</span>
+            </div>
             <div className="actions row">
               <Link
                 className="btn"
                 to={user ? (user.role === 'admin' ? '/admin/dashboard' : '/dashboard') : '/register'}
               >
                 <Play fill="currentColor" size={18} />
-                {user ? 'My Dashboard' : 'Register & Play'}
+                {user ? 'My Dashboard' : site.event.registration ? 'Register & Play' : 'View Registration'}
               </Link>
               <Link className="btn outline" to="/competitions">
                 Explore Competitions <ArrowRight size={19} />

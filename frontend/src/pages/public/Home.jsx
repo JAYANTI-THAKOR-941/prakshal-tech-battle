@@ -15,6 +15,8 @@ import {
   Play,
   Plus,
   ArrowRight,
+  ShieldCheck,
+  Timer,
 } from 'lucide-react'
 import Hero from '../../components/home/Hero'
 import { Battles, Roadmap, Preview, previews } from '../../components/home/Battles'
@@ -34,8 +36,9 @@ export function Steps() {
         return (
           <div key={s}>
             <span>
-              <Icon size={30} />
+              <Icon size={26} />
             </span>
+            <small>STEP {String(i + 1).padStart(2, '0')}</small>
             <h4>{s}</h4>
           </div>
         )
@@ -63,6 +66,15 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <section className="wrap battle-guide" aria-label="Competition essentials">
+        {[
+          [ShieldCheck, 'Fair competition', 'Server-graded challenges and individual attempts.'],
+          [Timer, 'Timed practical rounds', 'Complete each level before the timer expires.'],
+          [Trophy, 'Earn your achievement', 'Qualify through all three levels to become a winner.'],
+        ].map(([Icon, title, description]) => (
+          <article key={title}><span className="guide-icon"><Icon size={23} /></span><div><h3>{title}</h3><p>{description}</p></div></article>
+        ))}
+      </section>
       <section className="wrap choose">
         <h2 className="title">
           Choose Your <span>Battle</span>

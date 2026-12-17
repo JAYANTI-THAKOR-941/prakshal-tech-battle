@@ -67,15 +67,21 @@ export default function Public() {
   const [open, set] = useState(false)
   const location = useLocation()
   useEffect(() => {
+    const close = (event) => { if (event.key === 'Escape') set(false) }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [])
+  useEffect(() => {
     set(false)
     document.querySelectorAll('.account').forEach((d) => (d.open = false))
   }, [location])
   return (
     <>
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="topbar">
         <div className="wrap row spread">
           <Brand />
-          <nav className={open ? 'nav open' : 'nav'}>
+          <nav id="public-navigation" aria-label="Main navigation" className={open ? 'nav open' : 'nav'}>
             {links.map(([to, name]) => (
               <NavLink key={to} to={to}>
                 {name}
@@ -88,12 +94,12 @@ export default function Public() {
           <div className="desktop">
             <Account />
           </div>
-          <button aria-label="Navigation" className="mobile icon" onClick={() => set(!open)}>
+          <button aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} aria-controls="public-navigation" className="mobile icon" onClick={() => set(!open)}>
             {open ? <X /> : <Menu />}
           </button>
         </div>
       </header>
-      <main>
+      <main id="main-content">
         <Outlet />
       </main>
       <footer>
