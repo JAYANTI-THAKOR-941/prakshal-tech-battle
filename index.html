@@ -1,0 +1,68 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Tech Battle • Prakshal IT Academy</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f4f7f2;color:#122e27;font:16px/1.5 system-ui}header,main{max-width:1020px;margin:auto;padding:22px}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header strong{margin-right:auto}button,input,select{font:inherit;border:1px solid #cddbd3;background:white;color:inherit;border-radius:12px;padding:12px 16px;max-width:100%}button{cursor:pointer;font-weight:650}button:hover,button:focus,.chosen{outline:2px solid #56ad72}button:disabled{opacity:.5;cursor:default}.go{background:#174839;color:white;border:0}section,article{background:white;border:1px solid #dae5dc;border-radius:22px;padding:clamp(18px,3vw,34px);margin:10px 0}section{background:radial-gradient(circle at 90% 10%,#28644e,transparent 50%),#10382f;color:white}small{letter-spacing:2px;font-weight:bold;text-transform:uppercase;color:#39765b}section small,section b{color:#c1fd79}h1{font-size:clamp(36px,6vw,66px);line-height:1.05;letter-spacing:-.05em;margin:18px 0}h2{margin:8px 0}section button{background:#c1fd79;color:#112c24;border:0}p{opacity:.85}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.grid>*{min-width:0}svg{float:right;width:80px;height:80px;stroke:currentColor;fill:none;stroke-width:2.5}article:nth-child(2){background:#e8f2ff;color:#1c4261}.slot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #dde6df;padding:12px 0}.slot button{background:#ecf8eb;min-width:40%}.chosen{background:#cdf995}output{color:#a72b14}code{font-size:20px}#clock{margin-left:auto;font: bold 23px monospace}#cert{text-align:center;border:6px double #267855;padding:55px 12px}body{overflow-wrap:anywhere}@media(max-width:650px){.grid{grid-template-columns:1fr}header button{padding:8px}header strong{width:100%}}@media print{header,button,output{display:none}}
+</style>
+<header><strong>◈ PRAKSHAL &nbsp; / &nbsp; IT ACADEMY</strong><button onclick="home()">Arena</button><button onclick="board(0)">Winners</button><button onclick="teacher()">Teacher</button></header>
+<main><output id="error"></output><div id="view"></div></main>
+<script>
+const $=s=>document.getElementById(s), tracks=['Network Warriors','Hardware Heroes']
+let timer,version=0,key='',code=sessionStorage.code||'',p,selected,slots
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function show(html){clearInterval(timer);version++;$('view').innerHTML=html;$('error').textContent=''}
+async function call(action,data,done){
+ const v=version
+ try{
+ const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})})
+ const obj=await r.json()
+ if(v!==version)return
+ if(obj.error)throw Error(obj.error)
+ done(obj)
+ }catch(e){$('error').textContent=e.message}
+}
+function home(){
+ key=''
+ show(`<section><small>Gandhinagar &nbsp; / &nbsp; Student competition</small><h1>Tech Battle <b>2026</b></h1><p>Three levels. 300 points. Clear every level to earn your winner certificate.</p>
+ <form class=row onsubmit="event.preventDefault();join()"><input required placeholder="Teacher-issued entry code" aria-label="Entry code" id=entry><button>Enter arena →</button></form></section>
+ <div class=grid>${tracks.map((t,i)=>`<article><svg viewBox="0 0 80 80"><path d="${i?'M16 16H64V64H16Z M26 26H54V54H26Z M30 6V16M40 6V16M50 6V16M30 64V74M40 64V74M50 64V74M6 30H16M6 40H16M6 50H16M64 30H74M64 40H74M64 50H74':'M28 8H52V26H28Z M6 52H30V70H6Z M50 52H74V70H50Z M40 26V40M18 52V40H62V52'}"/></svg><small>Track 0${i+1}</small><h2>${t}</h2><p>${i?'Hardware only':'Networking + basic hardware'}</p>${(i?['Hardware Hunter','PC Builder','Hardware Doctor']:['Tech Explorer','Connection Master','Network Savior']).map((x,j)=>`<div class=slot>0${j+1}　${x}<b>${10+j*5} min</b></div>`).join('')}</article>`).join('')}</div>`)
+ $('entry').value=code
+}
+function join(){code=$('entry').value.trim().toLowerCase();play()}
+function play(action='state',data={}){call(action,{code,...data},x=>{
+ p=x;sessionStorage.code=code
+ const title=`<small>${tracks[p.track]} · ${esc(p.name)}</small>`
+ if(p.status==='playing'){
+ show(`<section><div class=row><small>Level ${p.level+1} / Mission ${p.step+1} of 5</small><b id=clock></b></div><h2>${esc(p.title)}</h2>${p.scores[p.level]} points · Need ${p.pass[p.level]} to qualify</section><article><p>Drag a tile onto its target, or tap a tile and then a target. Tap a filled target to clear it.</p><div id=tiles></div></article>`)
+ slots=Array(4).fill(null);selected=null;draw()
+ const end=Date.now()+p.left*1000
+ function tick(){const s=Math.max(0,Math.ceil((end-Date.now())/1000));$('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s){clearInterval(timer);play()}}
+ timer=setInterval(tick,500);tick();return
+ }
+ const total=p.scores.reduce((a,b)=>a+b)
+ if(p.status==='winner')return show(`<article id=cert><small>Prakshal IT Academy · Gandhinagar</small><h1>Winner Certificate</h1>Presented to<h2>${esc(p.name)}</h2>for clearing all three levels of <b>${tracks[p.track]}</b><p>Tech Battle 2026 · ${total}/300 · ${p.time} seconds</p><button class=go onclick="print()">Print / Save PDF</button></article>`)
+ show(`<section>${title}<h1>${p.status==='out'?'Game over':'Level '+(p.level+1)+' unlocked'}</h1>${total}/300 points · One attempt per code. The timer continues if you leave.</section><article>${p.titles.map((t,i)=>`<div class=slot><div><b>${t}</b><br>${p.seconds[i]/60} min · Pass ${p.pass[i]}/100</div>${i>p.level?'Locked':i===p.level&&p.status==='ready'?'<button class=go onclick="play(\'start\',{id:p.level})">Start level →</button>':p.scores[i]+'/100'}</div>`).join('')}</article>`)
+})}
+function draw(){
+ $('tiles').innerHTML=`<div class=row>${p.choices.map((x,i)=>`<button draggable=true class="${selected===i?'chosen':''}" ${slots.includes(i)?'disabled':''} onclick="selected=${i};draw()" ondragstart="selected=${i}">${esc(x)}</button>`).join('')}</div>`+
+ p.rows.map((x,i)=>`<div class=slot>${esc(x)}<button ondragover="event.preventDefault()" ondrop="event.preventDefault();put(${i})" onclick="put(${i})">${esc(p.choices[slots[i]]||'+ Match')}</button></div>`).join('')+
+ `<br><button class=go ${slots.includes(null)?'disabled':''} onclick="play('submit',{answers:slots.map(i=>p.choices[i]),id:p.level+'-'+p.step})">Submit matches →</button>`
+}
+function put(i){slots[i]=selected;selected=null;draw()}
+function teacher(){
+ show(`<article><h2>Teacher desk</h2><form class=row onsubmit="event.preventDefault();key=$('secret').value;roster()"><input type=password id=secret placeholder="Teacher key" required><button class=go>Open roster</button></form></article>`)
+}
+function roster(){
+ call('roster',{key},list=>{
+ show(`<article><h2>Assign a competition</h2><form class=row onsubmit="event.preventDefault();issue()"><input id=student placeholder="Student name or alias" maxlength=40 required><select id=track>${tracks.map(t=>'<option>'+t+'</option>').join('')}</select><button class=go>Issue code</button></form><p>Share each code privately. Winner names are visible to all players.</p><button onclick="roster()">Refresh results</button><button onclick="key='';home()">Sign out</button><div id=list></div></article>`)
+ $('list').innerHTML=list.reverse().map(x=>`<div class=slot><div>${esc(x.name)} · ${tracks[x.track]}<br><code>${x.code}</code></div><div>L${x.level+1} · ${x.status}<br>${x.scores.join(' / ')}</div></div>`).join('')
+ })
+}
+function issue(){call('issue',{key,name:$('student').value,track:$('track').selectedIndex},roster)}
+function board(i){
+ key=''
+ show(`<section><small>Winner standings</small><h2>${tracks[i]}</h2><button onclick="board(${1-i})">View ${tracks[1-i]} →</button></section><article id=list>Loading…</article>`)
+ function refresh(){call('board',{track:i},a=>$('list').innerHTML=a.map((x,j)=>`<div class=slot><b>#${j+1}　${esc(x.name)}</b>${x.total}/300 · ${x.time}s</div>`).join('')||'Waiting for the first winner.')}
+ refresh();timer=setInterval(refresh,5000)
+}
+home()
+</script></html>
