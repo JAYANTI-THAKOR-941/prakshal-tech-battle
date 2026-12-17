@@ -2,11 +2,12 @@ import { lazy, Suspense } from 'react'
 import { Loading } from '../components/common/UI'
 import { Identify, Patch, Sort, Fields, Tickets, Rapid } from './shared/Activities'
 import './shared/games.css'
+const LevelOne = lazy(() => import('./networking/LevelOne'))
 const Network = lazy(() => import('./networking/Network'))
 const Hardware = lazy(() => import('./hardware/Hardware'))
 export default function Game(props) {
   const { v } = props
-  const Component =
+  const Component = v.lab ? LevelOne :
     {
       n1: Identify,
       n2: Identify,

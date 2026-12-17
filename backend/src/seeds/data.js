@@ -55,6 +55,13 @@ export async function seed(test = false) {
         variations: [],
       })),
     )
+    if (_id === 'networking') {
+      const oldNames = ['Hardware Hunter', 'Network Device Detective', 'Match the Components', 'Cable Master', 'Rapid Fire']
+      await Promise.all(oldNames.map((name, i) =>
+        db.Game.updateOne({ _id: 'n' + (i + 1), name },
+          { $set: { name: syllabus[i][0], instructions: syllabus[i][1] } }),
+      ))
+    }
     // Apply the requested timing to existing seeded levels as well as new databases.
     await Promise.all([40, 30, 15].map((minutes, i) => db.Level.updateOne({ _id: _id[0] + (i + 1) }, { $set: { minutes } })))
     const bank = t ? hardware : networking
