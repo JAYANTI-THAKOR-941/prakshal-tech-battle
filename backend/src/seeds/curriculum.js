@@ -79,7 +79,7 @@ export const syllabus = [
     'Hardware Sorting',
     'Move each item to its primary hardware category. Select an item and a bin or drag it across.',
   ],
-  ['Memory Master', 'Flip two cards to match a component photo with its name. Find all pairs.'],
+  ['Hardware Knowledge Challenge', 'Answer 20 hardware MCQs. Each correct answer earns one mark.'],
   [
     'Motherboard Puzzle',
     'Inspect the mainboard. Move each label to a numbered hotspot or select the label and its target.',
