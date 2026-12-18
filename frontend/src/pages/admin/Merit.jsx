@@ -9,6 +9,8 @@ export default function Merit() {
   const competitions = store(s => s.site.competitions)
   const [query, set] = useState({ track: 'hardware', level: 2, filter: '', search: '', page: 1 })
   const [busy, saving] = useState(null)
+  const [top,setTop]=useState(10)
+  const [cutoff,setCutoff]=useState(0)
   const { track, level, filter, search, page } = query
   const [data, refresh, error] = useData('/admin/merit?' + new URLSearchParams(query), true)
   const update = patch => {
@@ -30,6 +32,26 @@ export default function Merit() {
     }
   }
 
+  async function selectMerit(){
+    if(!data||data.frozen||busy)return
+    if(!window.confirm('Grant access to eligible students within the chosen rank and marks limits? Existing approvals will remain.'))return
+    saving('bulk')
+    let done=0,failed=0
+    try{
+      const rows=[]
+      let p=1,total=0
+      do{
+        const result=await http.get('/admin/merit?'+new URLSearchParams({track,level,page:p}))
+        total=result.total
+        rows.push(...result.rows)
+        p++
+      }while((p-1)*30<total)
+      for(const row of rows.filter(r=>!r.started&&!r.selected&&r.rank<=top&&r.score>=cutoff)){
+        try{await http.post('/admin/merit/'+row.id,{track,level,selected:true});done++}catch{failed++}
+      }
+      toast.success(done+' selected'+(failed?' · '+failed+' failed':''))
+    }catch(e){warn(e)}finally{saving(null);refresh()}
+  }
   return <div className="merit stack">
     <section className="merit-banner">
       <div>
@@ -64,7 +86,7 @@ export default function Merit() {
         </label>
         <button className="btn small outline" onClick={refresh}><RefreshCw size={16} /> Refresh</button>
       </fieldset>
-      <p>Ranked by Level {level - 1} marks, then fastest time. {data?.frozen ? 'Selections are closed.' : 'You can revoke access until the student starts.'}</p>
+      <div className="admin-merit-rule"><h4>Set merit criteria</h4><p>Grant access by rank and minimum marks. Tied ranks are included; existing selections are retained.</p><div className="row flex-wrap"><label>Maximum rank<input type="number" min="1" max="50000" value={top} onChange={e=>setTop(Number(e.target.value))}/></label><label>Minimum marks<input type="number" min="0" max="100" value={cutoff} onChange={e=>setCutoff(Number(e.target.value))}/></label><button className="btn" disabled={!!busy||!data||data.frozen||top<1||cutoff<0||cutoff>100} onClick={selectMerit}>{busy==='bulk'?'Applying…':'Apply merit criteria'}</button></div></div><p>Ranked by Level {level - 1} marks, then fastest time. {data?.frozen ? 'Selections are closed.' : 'You can revoke access until the student starts.'}</p>
       {error ? <p role="alert">{error}</p> : !data ? <Loading /> :
         !data.rows.length ? <p className="merit-empty">{data.qualified ? 'No matching students on this page.' : 'Students will appear here after passing Level ' + (level - 1) + '.'}</p> :
         <div className="scroll">

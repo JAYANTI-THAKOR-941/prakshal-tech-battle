@@ -42,3 +42,5 @@
 .management textarea {
   min-height: 90px;
 }
+
+.admin-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:12px 0}.admin-shortcuts a{display:grid;gap:8px;text-decoration:none}.admin-merit-rule{padding:18px;border:1px solid #cfe5d2;border-radius:12px;background:#f4faf5}.admin-merit-rule label{flex:1;min-width:120px}.admin-merit-rule input{width:100%}.admin-merit-rule .row{align-items:end;gap:12px}

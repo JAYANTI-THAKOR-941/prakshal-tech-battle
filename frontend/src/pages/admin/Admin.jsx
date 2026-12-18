@@ -35,7 +35,7 @@ import Merit from './Merit'
 import './admin.css'
 const pages = {
   dashboard: ['Dashboard', LayoutDashboard],
-  merit: ['Merit Selection', Medal],
+  merit: ['Merit List', Medal],
   students: [
     'Student Management',
     Users,
@@ -97,7 +97,8 @@ const pages = {
   settings: ['Settings', Settings, 'address phone email social', 'address phone email social'],
   'audit-logs': ['Audit Logs', ClipboardList, 'createdAt actor action target reason'],
 }
-const links = Object.entries(pages).map(([p, [name, I]]) => ['/admin/' + p, name, I])
+const primary = ['dashboard','students','competitions','monitoring','merit','results','winners','settings']
+const links = primary.map(p => ['/admin/' + p, pages[p][0], pages[p][1]])
 const words = (x) => x.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase())
 const bools = ['isActive', 'registration', 'participation', 'enabled', 'resolved']
 const numbers = ['year', 'capacity', 'minutes', 'pass', 'marks']
@@ -131,7 +132,7 @@ function Summary() {
         </div>
         <Link className="btn small" to="/admin/merit"><Medal size={17} /> Review merit list</Link>
       </div>
-      <div className="stats">
+      <div className="admin-shortcuts">{["events","levels","games","reports","certificates"].map(p=><Link key={p} to={"/admin/"+p} className="card"><b>{pages[p][0]}</b><small>Manage →</small></Link>)}</div><div className="stats">
         {data.map(({ name, value, key }) => (
           <article className="card" key={key}>
             <small>{name}</small>
@@ -678,7 +679,7 @@ export default function Admin() {
           ))}
         </div>
       ) : (
-        <Table name={name} key={name} />
+        <><Table name={name} key={name} />{name==="settings"&&<div className="admin-shortcuts">{["courses","batches","questions","scenarios","announcements","enquiries","audit-logs"].map(p=><Link key={p} className="card" to={"/admin/"+p}>{pages[p][0]}</Link>)}</div>}</>
       )}
     </Panel>
   )
