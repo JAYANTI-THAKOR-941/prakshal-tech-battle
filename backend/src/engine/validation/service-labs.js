@@ -1,81 +1,5 @@
-// These virtual service tasks use server-only answers. The client gets shuffled
-// choices and visible work orders, never the answer key.
-// A shared, simulated category view, not the live Windows settings UI.
-const panel = [
-  ['System and Security', [
-    ['System Protection', ['Create a restore point named Before Driver Update', 'Delete all restore points', 'Disable system protection']],
-    ['Advanced system settings', ['Set virtual memory to System managed size', 'Disable paging file', 'Set custom paging file to 128 MB']],
-    ['Security and Maintenance', ['Review security messages', 'Review maintenance messages']],
-    ['System', ['View computer information', 'View Windows activation status']],
-  ]],
-  ['Network and Internet', [
-    ['Network and Sharing Center', ['View active networks', 'View network status']],
-    ['Internet Options', ['View connection settings', 'View browsing history settings']],
-  ]],
-  ['Hardware and Sound', [
-    ['Power Options', ['Select High performance power plan', 'Select Power saver power plan', 'Select Balanced power plan']],
-    ['Devices and Printers', ['Print a test page on Lab Printer', 'Remove Lab Printer', 'Set PDF printer as default']],
-    ['Mouse', ['Set double-click speed to Slow', 'Set double-click speed to Fast', 'Switch primary mouse button']],
-    ['Sound', ['Set Speakers as default playback device', 'Set Headphones as default playback device', 'View recording devices']],
-  ]],
-  ['Programs', [
-    ['Windows Features', ['Enable .NET Framework 3.5', 'Disable .NET Framework 3.5', 'Enable Telnet Client']],
-    ['Programs and Features', ['Uninstall Demo Media Player', 'Repair Demo Media Player', 'View installed updates']],
-    ['Default Programs', ['View default apps', 'View file type associations']],
-  ]],
-  ['User Accounts', [
-    ['User Accounts', ['Set Lab Student to Standard user', 'Set Lab Student to Administrator', 'Change account picture']],
-    ['Credential Manager', ['View Windows credentials', 'View web credential entries']],
-  ]],
-  ['Appearance and Personalization', [
-    ['File Explorer Options', ['Show file name extensions', 'Hide file name extensions', 'Show hidden files']],
-    ['Fonts', ['View installed fonts', 'View font settings']],
-  ]],
-  ['Clock and Region', [
-    ['Date and Time', ['Set time zone to (UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi', 'Set time zone to (UTC+00:00) London', 'Set time zone to (UTC-08:00) Pacific Time']],
-    ['Region', ['Set regional format to English (India)', 'Set regional format to English (United States)', 'Set regional format to English (United Kingdom)']],
-  ]],
-  ['Ease of Access', [
-    ['Ease of Access Center', ['Turn on Magnifier', 'Turn on On-Screen Keyboard', 'View accessibility settings']],
-  ]],
-]
-const panelJobs = [
-  [
-    "Paging file service",
-    "A lab PC reports low virtual memory. The administrator wants Windows to manage the paging file size on the system drive automatically, rather than using a fixed small size.",
-    "System and Security",
-    "Advanced system settings",
-    "Set virtual memory to System managed size"
-  ],
-  [
-    "Performance workstation",
-    "A desktop connected to mains power is used for a performance benchmark. The High performance plan is available. Configure the requested plan rather than prioritizing energy savings.",
-    "Hardware and Sound",
-    "Power Options",
-    "Select High performance power plan"
-  ],
-  [
-    "Printer verification",
-    "The USB Lab Printer is installed and online. Before handing the PC back, verify printing using the built-in diagnostic page without removing the printer or changing defaults.",
-    "Hardware and Sound",
-    "Devices and Printers",
-    "Print a test page on Lab Printer"
-  ],
-  [
-    "Legacy application support",
-    "An approved classroom application requires .NET Framework 3.5. Enable that optional Windows component; do not enable unrelated services.",
-    "Programs",
-    "Windows Features",
-    "Enable .NET Framework 3.5"
-  ],
-  [
-    "Driver update preparation",
-    "System protection is already enabled. Before installing an approved graphics driver, create a restore point named Before Driver Update so the system can be recovered if necessary.",
-    "System and Security",
-    "System Protection",
-    "Create a restore point named Before Driver Update"
-  ]
-]
+import { windowsSettings } from './windows-settings.js'
+
 const drivers = [
   ['Audio missing', 'The speakers are connected and powered. The playback device has no driver installed (report code 28).', [
     ['Affected device', 'High Definition Audio', 'USB keyboard', 'Display adapter'],
@@ -109,31 +33,19 @@ const drivers = [
   ]],
 ]
 export function serviceLab(view, shuffle) {
+  if (view.id === 'h8') return windowsSettings(view, shuffle)
   const key = {}
-  const id = view.id
-  if (id === 'h8') {
-    view.activity = 'control-panel'
-    view.panel = panel
-    view.cases = shuffle(panelJobs).map(([title, brief, category, applet, action], i) => {
-      const offset = i * 3
-      key[offset] = category
-      key[offset + 1] = applet
-      key[offset + 2] = action
-      return { title, brief, offset, length: 3 }
+  view.activity = 'device-manager'
+  const cases = shuffle(drivers)
+  let offset = 0
+  view.cases = cases.map(([title, brief, rows]) => {
+    const start = offset
+    const fields = rows.map(([label, correct, ...wrong]) => {
+      key[offset++] = correct
+      return [label, shuffle([correct, ...wrong])]
     })
-  } else {
-    view.activity = 'device-manager'
-    const cases = shuffle(drivers)
-    let offset = 0
-    view.cases = cases.map(([title, brief, rows]) => {
-      const start = offset
-      const fields = rows.map(([label, correct, ...wrong]) => {
-        key[offset++] = correct
-        return [label, shuffle([correct, ...wrong])]
-      })
-      return { title, brief, offset: start, fields, length: rows.length }
-    })
-  }
+    return { title, brief, offset: start, fields, length: rows.length }
+  })
   view.count = Object.keys(key).length
   return { view, key }
 }

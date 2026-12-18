@@ -226,16 +226,25 @@ async function play(p, v, s) {
       await expect(stage.locator('.sc-count')).toContainText('15/15')
       break
     case 'h8':
+      for (const [i, task] of v.cases.entries()) {
+        await click('.ws-layout nav button', i)
+        for (const [j, [, , type]] of task.fields.entries()) {
+          const control = stage.locator('.ws-field').nth(j)
+          const answer = s[task.offset + j]
+          if (!type) await control.locator('select').selectOption({ label: answer })
+          else if (type === 'range') {
+            const range = control.locator('input')
+            await range.press('Home')
+            for (let n = 0; n < parseInt(answer); n += 10) await range.press('ArrowRight')
+          } else await control.getByRole('button', { name: answer, exact: true }).click()
+        }
+      }
+      await expect(stage.locator('.ws-head')).toContainText('15/15')
+      break
     case 'h9':
       for (const [i, task] of v.cases.entries()) {
-        await click(v.id === 'h8' ? '.cp-queue button' : '.service-tabs button', i)
-        if (v.id === 'h8') {
-          for (let j = 0; j < 3; j++) await button(s[task.offset + j])
-          await button('Apply')
-          await expect(stage.getByRole('status')).toContainText('Setting applied')
-        } else {
-          for (let j = 0; j < task.length; j++) await button(s[task.offset + j])
-        }
+        await click('.service-tabs button', i)
+        for (let j = 0; j < task.length; j++) await button(s[task.offset + j])
       }
       break
     case 'n11':

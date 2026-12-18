@@ -87,7 +87,7 @@ export const syllabus = [
     'Inspect the mainboard. Move each label to a numbered hotspot or select the label and its target.',
   ],
   ['Windows Shortcut Challenge', shortcutInstructions],
-  ['Control Panel Challenge', 'Complete five virtual Windows 10 work orders. Open the correct Control Panel category, choose the correct applet, select the requested setting and click Apply. Each task earns three marks.'],
+  ['Windows Settings Challenge', 'Set up five Windows 10 workstations using the simulated Settings app. Each task has three settings worth one mark each. Changes stay inside the game.'],
   ['Device Manager Lab', 'Inspect five device reports. Select the affected device, choose the correct repair, identify the expected status and choose a functional test. All changes are simulated.'],
   [
     'Virtual PC Assembly',
