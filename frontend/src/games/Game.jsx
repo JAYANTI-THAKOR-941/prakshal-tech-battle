@@ -5,6 +5,7 @@ import './shared/games.css'
 const LevelOne = lazy(() => import('./networking/LevelOne'))
 const Network = lazy(() => import('./networking/Network'))
 const Shortcuts = lazy(() => import('./hardware/level2/Shortcuts'))
+const IntelPC = lazy(() => import('./hardware/level2/IntelPC'))
 const StudyPC = lazy(() => import('./hardware/level2/StudyPC'))
 const DiskLab = lazy(() => import('./hardware/level2/DiskLab'))
 const WindowsSettings = lazy(() => import('./hardware/level2/WindowsSettings'))
@@ -17,6 +18,7 @@ const shared = {
 }
 
 function componentFor(v) {
+  if (v.rig === 'intel-ddr5') return IntelPC
   if (v.id === 'h10' && v.build) return StudyPC
   if (v.activity === 'disk-management') return DiskLab
   if (v.activity === 'windows-settings') return WindowsSettings

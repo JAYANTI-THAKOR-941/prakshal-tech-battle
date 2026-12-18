@@ -6,6 +6,11 @@ import { solve } from './solutions.js'
 test('study PC awards six fits, inspection and startup', async () => {
   const ch = await generate({ _id: 'h10', variations: [] })
   assert.equal(ch.view.build.length, 6)
+  assert.equal(ch.view.rig, 'intel-ddr5')
+  assert.deepEqual(ch.view.build.map((_,i) => ch.key[i]), [
+    'B760M · LGA1700 · DDR5', 'Core i5-12400 · UHD 730', '8 GB DDR5 DIMM',
+    '512 GB M.2 NVMe SSD', 'LGA1700 CPU cooler', '500 W ATX PSU',
+  ])
   const s = solve(ch)
   assert.equal(grade(ch, {}, 30), 0)
   assert.equal(grade(ch, s, 30), 30)

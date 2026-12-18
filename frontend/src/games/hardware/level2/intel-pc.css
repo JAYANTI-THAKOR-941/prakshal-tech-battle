@@ -1,0 +1,65 @@
+.rig{container-type:inline-size;color:#162940;font:500 14px/1.42 Inter,sans-serif}
+.rig button{font:inherit;cursor:pointer;transition:background .15s,border-color .15s}
+.rig button:disabled{cursor:default;opacity:1}
+.rig button:focus-visible{outline:3px solid #2897ff;outline-offset:2px}
+.rig .lucide{width:17px;height:17px;flex:none}
+.rig-title,.rig-status,.rig-row,.rig-review button{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rig-title h2{font:700 clamp(20px,3cqw,26px) Poppins,sans-serif;letter-spacing:-.6px}
+.rig-title span{font-size:13px;color:#067563;font-weight:700}
+.rig-spec,.rig-spec span,.rig-status span,.rig-main,.rig-hint,.rig .pc-success{display:flex;align-items:center;gap:7px}
+.rig-spec{flex-wrap:wrap;margin:10px 0 18px;gap:7px 20px;font-weight:600;color:#38536c}
+.rig-spec svg{color:#078373}
+.rig-layout{display:grid;grid-template-columns:49% 51%;border-radius:18px;overflow:hidden;border:1px solid #d9e3eb}
+.rig-scene{display:flex;flex-direction:column;justify-content:space-between;min-width:0;color:white;background:radial-gradient(#97c3e12b 1px,transparent 1px) center/17px 17px,radial-gradient(ellipse at center,#264964,#0d1c31 75%);padding:18px 0}
+.rig-status{font-size:12px;padding:0 18px}
+.rig-status b{color:#7bf3db}
+.rig-status span{color:#d2e1f3}
+.rig-tower{width:100%;height:auto;max-height:425px;margin:auto;display:block}
+.rig-strip{display:grid;grid-template-columns:repeat(6,1fr);padding:0 9px}
+.rig-strip button{display:grid;justify-items:center;gap:5px;font-size:11px;font-weight:600;color:#79f6db;padding:4px 0}
+.rig-strip span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#12474d}
+.rig-strip button:disabled:not(:has(svg)){color:#a6bfd8}
+.rig-strip button:disabled:not(:has(svg)) span{background:#253950}
+.rig-strip button[aria-current] span,.rig-strip button:enabled:hover span{background:#6bf5d6;color:#082535}
+.rig-controls{background:white;padding:clamp(15px,3cqw,30px);display:flex;flex-direction:column;justify-content:center;min-width:0}
+.rig-controls strong{color:#077865;font-size:12px;text-transform:uppercase;letter-spacing:1px}
+.rig-controls h3{font:700 22px/1.25 Poppins,sans-serif;margin:10px 0 6px;letter-spacing:-.55px}
+.rig-controls p{color:#496078;font-size:14px;line-height:1.5;margin:0}
+.rig-controls .rig-hint{color:#40536b;font-size:13px;font-weight:600;gap:4px;background:#f2f6fa;border-radius:8px;padding:6px 9px}
+.rig-controls .rig-tip,.rig .pc-error,.rig .pc-success{padding:10px 12px;border-radius:9px;margin:9px 0;font-size:13px;background:#eff6ff;color:#174570}
+.rig .pc-error{background:#fff2df;color:#8d4403}
+.rig .pc-success{background:#d9faf0;color:#076557;font-weight:700}
+.rig-options{display:grid;gap:10px;margin:20px 0}
+.rig-options button{display:grid;grid-template-columns:66px 1fr 18px;align-items:center;gap:10px;padding:9px;border:1.5px solid #d6e1ea;border-radius:12px;text-align:left}
+.rig-options button:hover,.rig-review button:enabled:hover{background:#f3f8fc;border-color:#97b2c4}
+.rig-options button[aria-pressed=true]{background:#e9fcf6;border-color:#098470;box-shadow:0 0 0 1px #098470}
+.rig-options span{background:#eff3f8;border-radius:8px;height:52px;display:grid;place-items:center}
+.rig-options i{width:18px;height:18px;border-radius:50%;border:1.5px solid #bdcbd8;display:grid;place-items:center}
+.rig-options button[aria-pressed=true] i{background:#087c69;color:white;border-color:#087c69}
+.rig-options b{font-size:14px;font-weight:600}
+.rig small{display:block;color:#577085;font-size:11px}
+.rig-controls .rig-main{background:#087b68;color:white;border-radius:11px;justify-content:center;font-weight:700;padding:14px}
+.rig-controls .rig-main:hover{background:#056250}
+.rig-controls .rig-main:disabled{background:#dfe7ef;color:#586b80}
+.rig-controls .rig-cancel{padding-top:10px;color:#48607a;font-size:13px}
+.rig-review{margin:10px 0 16px}
+.rig-review button{width:100%;border-bottom:1px solid #e2ebf1;text-align:left;padding:7px 0;font-size:13px;font-weight:600}
+.rig-review svg{color:#078373}
+.rig-spin{animation:rig-fan 1.6s linear infinite}
+@keyframes rig-fan{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.rig-spin{animation:none}}
+@container(max-width:640px){
+ .rig-layout{grid-template-columns:1fr}
+ .rig-scene{padding:10px 0}
+ .rig-tower{height:205px;width:100%}
+ .rig-status{font-size:11px}
+ .rig-strip button{font-size:10px}
+ .rig-spec,.rig-title span{font-size:11px}
+ .rig-spec{gap:5px 11px;margin:6px 0 12px}
+ .rig-options{gap:6px;margin:10px 0}
+ .rig-options button{grid-template-columns:50px 1fr 18px;padding:6px}
+ .rig-options span{height:40px}
+ .rig-options span svg{width:46px;height:37px}
+ .rig-controls h3{font-size:19px;margin:4px 0}
+ .rig-controls p,.rig-options b{font-size:13px}
+}

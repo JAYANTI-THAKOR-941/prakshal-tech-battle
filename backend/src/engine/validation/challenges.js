@@ -315,26 +315,26 @@ export async function generate(game, scenarios = loadScenarios) {
       view.brief = prefix + '0/24 • Gateway .1 • Printer .50 • PCs .10 through .99 except .50'
       break
     case 'h10': {
-      // The case, board and standoffs are preinstalled. Wiring the CPU and fan is automatic.
+      view.rig = 'intel-ddr5'
       const steps = [
-        ['Processor', 'Which processor fits this AM4 socket and provides graphics without a separate GPU?',
-          'Match the socket label. Integrated graphics let the monitor use the motherboard video output.',
-          'AM4 CPU with graphics', 'AM5 CPU with graphics', 'LGA1700 CPU with graphics'],
-        ['Cooling', 'What should you fit over the processor to carry heat away?',
-          'Look for a heatsink and fan that mount directly on this socket.',
-          'AM4 cooler with thermal paste', 'Front case fan', 'RAM heat spreader'],
-        ['Memory', 'This board accepts DDR4 desktop memory. Which single 8 GB stick fits slot A2?',
-          'Desktop sticks are full-size DIMMs. A laptop SO-DIMM is shorter.',
-          '8 GB DDR4 DIMM', '8 GB DDR4 SO-DIMM', '8 GB DDR5 DIMM'],
-        ['Storage', 'Which 500 GB drive slides directly into the M.2 slot without a data cable?',
-          'The drive lies flat on the board and is secured with a small screw.',
-          '500 GB M.2 NVMe SSD', '500 GB SATA 2.5-inch SSD', '500 GB USB drive'],
-        ['Power supply', 'This case takes an ATX power supply. The build requires at least 400 W. Which unit meets both requirements?',
-          'Check the size standard first, then compare the wattage.',
-          '450 W ATX PSU', '300 W ATX PSU', 'Laptop power adapter'],
-        ['Main power', 'Which cable plugs into the long main power socket beside the RAM?',
-          'Count the pins in two rows of twelve. CPU power is connected automatically.',
-          '24-pin ATX cable', '8-pin CPU cable', 'SATA power cable'],
+        ['Motherboard', 'Which board fits the Core i5-12400 and DDR5 memory?',
+          'Look for both LGA1700 and DDR5. A DDR4 board cannot take DDR5 memory.',
+          'B760M · LGA1700 · DDR5', 'B760M · LGA1700 · DDR4', 'B650M · AM5 · DDR5'],
+        ['Processor', 'Which Core i5-12400 can run the display without a graphics card?',
+          'The F version needs a separate graphics card. Pick the i5 with integrated graphics.',
+          'Core i5-12400 · UHD 730', 'Core i5-12400F · No graphics', 'Core i3-12100 · UHD 730'],
+        ['Memory', 'Which single stick gives this desktop 8 GB of DDR5 memory?',
+          'Choose the full-size DIMM. SO-DIMMs are smaller laptop modules.',
+          '8 GB DDR5 DIMM', '8 GB DDR5 SO-DIMM', '8 GB DDR4 DIMM'],
+        ['Storage', 'Which drive meets the 512 GB NVMe requirement and fits the M.2 slot?',
+          'Check the capacity and the interface. SATA and NVMe are different.',
+          '512 GB M.2 NVMe SSD', '256 GB M.2 NVMe SSD', '512 GB SATA 2.5-inch SSD'],
+        ['CPU cooler', 'Which cooler mounts directly over the Intel processor?',
+          'Match the cooler bracket to LGA1700. Thermal paste is already applied.',
+          'LGA1700 CPU cooler', 'AM4 CPU cooler', '120 mm case fan'],
+        ['Power supply', 'The brief calls for an ATX unit rated at least 450 W. Which one fits?',
+          'Match both ATX and the wattage. The simulator connects board, CPU and fan cables for you.',
+          '500 W ATX PSU', '350 W ATX PSU', '500 W SFX PSU'],
       ]
       view.build = steps.map(([title, question, hint, ...options]) => ({
         title, question, hint, options: shuffle(options),

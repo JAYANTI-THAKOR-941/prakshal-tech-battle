@@ -91,7 +91,7 @@ export const syllabus = [
   ['Disk Management Simulator', 'Complete five independent tasks on virtual 500 GB disks. Select a partition, preview an action and apply it. Each task is worth four marks.'],
   [
     'Virtual PC Assembly',
-    'Build a basic study PC in six steps. The motherboard is already installed. Inspect your build, then start the PC.',
+    'Build a Core i5 desktop with 8 GB DDR5 and a 512 GB NVMe SSD. Fit six components, inspect the build and power it on.',
   ],
   [
     'BIOS Simulator',

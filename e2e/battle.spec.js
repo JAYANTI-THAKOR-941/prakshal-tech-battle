@@ -295,7 +295,10 @@ async function play(p, v, s) {
       await button('Test connectivity')
       break
     case 'h10':
-      for (const i of s.order) await button(s[i])
+      for (const i of s.order) {
+        await button(s[i])
+        await button('Install part')
+      }
       await button('Inspect build')
       await button('Start PC')
       await stage.locator('.pc-success').waitFor()
