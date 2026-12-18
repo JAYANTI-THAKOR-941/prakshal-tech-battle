@@ -4,11 +4,11 @@ export function networkFinal(view, shuffle) {
  const ip = n => p+n
  const rows = {
  n11: [
- ['Connect the router uplink to the LAN switch','Switch','Printer','PC'],
- ['Connect PC 1 Ethernet to switch port','1','Console','USB'],
- ['Connect PC 2 Ethernet to switch port','2','Console','USB'],
- ['Choose cable for PC to switch','Straight-through','Coaxial','HDMI'],
- ['Choose device to connect separate IP networks','Router','Hub','Repeater']],
+ ['Router to switch cable','Straight-through','Crossover','Coaxial'],
+ ['Switch to PC 01 cable','Straight-through','Crossover','Coaxial'],
+ ['Switch to PC 02 cable','Straight-through','Crossover','Coaxial'],
+ ['Switch to PC 03 cable','Straight-through','Crossover','Coaxial'],
+ ['Which device routes between IP networks?','Router','Hub','Repeater']],
  n12: [
  ['Subnet mask for /26','255.255.255.192','255.255.255.0','255.255.255.224'],
  ['Usable hosts per /26','62','64','30'],
@@ -42,5 +42,6 @@ export function networkFinal(view, shuffle) {
  return [label, shuffle([answer,...wrong])]
  })
  view.network = p+'0/24'
+ if(view.id==='n11') view.layoutVersion=2
  return {view,key}
 }
