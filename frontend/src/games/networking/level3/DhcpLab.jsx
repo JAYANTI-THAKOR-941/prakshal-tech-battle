@@ -6,7 +6,7 @@ export default function DhcpLab({v,s,set}){
  const [phase,setPhase]=useState(0)
  const count=v.fields.filter((_,i)=>s[i]).length
  const update=(i,value)=>{set({...s,[i]:value});show(false);setPhase(0)}
- const valid=s[0]==='On'&&[1,2,3,4].every(i=>/^\d{1,3}(\.\d{1,3}){3}$/.test(s[i]||'')&&[1,2,3,4].every(i=>s[i].split('.').every(x=>Number(x)<=255))
+ const valid=s[0]==='On'&&[1,2,3,4].every(i=>/^\d{1,3}(\.\d{1,3}){3}$/.test(s[i]||'')&&s[i].split('.').every(x=>Number(x)<=255))
  const start=Number((s[1]||'').split('.').pop()),end=Number((s[2]||'').split('.').pop())
  const leases=valid&&s[1].split('.').slice(0,3).join('.')===s[2].split('.').slice(0,3).join('.')&&start<=end&&start>0&&end<255?Array.from({length:Math.min(3,end-start+1)},(_,i)=>s[1].split('.').slice(0,3).join('.')+'.'+(start+i)):[]
  return <section className="dhcp-lab"><header><Server size={36}/><div><small>NETWORK WARRIORS / LEVEL 03</small><h3>DHCP Server Simulator</h3><p>Automatic IPv4 allocation · 20 marks</p></div><strong>{count}/5</strong></header>
