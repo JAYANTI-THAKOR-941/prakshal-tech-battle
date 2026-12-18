@@ -84,7 +84,7 @@ router.get(['/leaderboard/:id', '/winners/:id'], async (req, res) => {
     : await db.activeEvent()
   ensure(event, 'No event', 404)
   res.json(
-    paginate(await engine.board(event, req.params.id, req.path.startsWith('/winners')), req.query),
+    paginate(await engine.board(event, req.params.id, req.path.startsWith('/winners')), { ...req.query, sort: undefined }),
   )
 })
 router.get('/previews/:id', async (req, res) => {

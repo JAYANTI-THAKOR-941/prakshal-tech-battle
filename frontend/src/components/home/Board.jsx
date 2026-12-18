@@ -85,7 +85,7 @@ export function Board({ official = false, compact = false, initial = 'networking
                   ))}
               </div>
             )}
-            <div className="scroll">
+            <p className="mb-4">{official ? "Official published rankings" : "Ranked by highest marks first; fastest time breaks ties."}</p><div className="scroll">
               <table>
                 <thead>
                   <tr>

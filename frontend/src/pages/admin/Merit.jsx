@@ -9,8 +9,6 @@ export default function Merit() {
   const competitions = store(s => s.site.competitions)
   const [query, set] = useState({ track: 'hardware', level: 2, filter: '', search: '', page: 1 })
   const [busy, saving] = useState(null)
-  const [top,setTop]=useState(10)
-  const [cutoff,setCutoff]=useState(0)
   const { track, level, filter, search, page } = query
   const [data, refresh, error] = useData('/admin/merit?' + new URLSearchParams(query), true)
   const update = patch => {
@@ -32,36 +30,16 @@ export default function Merit() {
     }
   }
 
-  async function selectMerit(){
-    if(!data||data.frozen||busy)return
-    if(!window.confirm('Grant access to eligible students within the chosen rank and marks limits? Existing approvals will remain.'))return
-    saving('bulk')
-    let done=0,failed=0
-    try{
-      const rows=[]
-      let p=1,total=0
-      do{
-        const result=await http.get('/admin/merit?'+new URLSearchParams({track,level,page:p}))
-        total=result.total
-        rows.push(...result.rows)
-        p++
-      }while((p-1)*30<total)
-      for(const row of rows.filter(r=>!r.started&&!r.selected&&r.rank<=top&&r.score>=cutoff)){
-        try{await http.post('/admin/merit/'+row.id,{track,level,selected:true});done++}catch{failed++}
-      }
-      toast.success(done+' selected'+(failed?' · '+failed+' failed':''))
-    }catch(e){warn(e)}finally{saving(null);refresh()}
-  }
   return <div className="merit stack">
     <section className="merit-banner">
       <div>
         <small>{data?.event || 'Active event'}</small>
         <h3>Level {level} selection</h3>
-        <p>Level 1 is open to all enrolled students. Select students here to unlock Level {level} only.</p>
+        <p>Level 1 is open to all enrolled students. Manually select students here to unlock Level {level} only.</p>
       </div>
       <div className="merit-count" aria-live="polite">
         <strong>{data ? data.selected + ' / ' + data.qualified : '…'}</strong>
-        <span>Selected from qualifiers</span>
+        <span>Students granted access</span>
       </div>
     </section>
     <section className="management card stack">
@@ -78,7 +56,7 @@ export default function Merit() {
         </label>
         <label>Selection
           <select value={filter} onChange={e => update({ filter: e.target.value })}>
-            <option value="">All qualifiers</option><option value="pending">{data?.frozen ? 'Not selected' : 'Pending'}</option><option value="selected">Selected</option>
+            <option value="">All eligible students</option><option value="pending">{data?.frozen ? 'Not selected' : 'Not selected'}</option><option value="selected">Selected</option>
           </select>
         </label>
         <label>Find a student
@@ -86,7 +64,7 @@ export default function Merit() {
         </label>
         <button className="btn small outline" onClick={refresh}><RefreshCw size={16} /> Refresh</button>
       </fieldset>
-      <div className="admin-merit-rule"><h4>Set merit criteria</h4><p>Grant access by rank and minimum marks. Tied ranks are included; existing selections are retained.</p><div className="row flex-wrap"><label>Maximum rank<input type="number" min="1" max="50000" value={top} onChange={e=>setTop(Number(e.target.value))}/></label><label>Minimum marks<input type="number" min="0" max="100" value={cutoff} onChange={e=>setCutoff(Number(e.target.value))}/></label><button className="btn" disabled={!!busy||!data||data.frozen||top<1||cutoff<0||cutoff>100} onClick={selectMerit}>{busy==='bulk'?'Applying…':'Apply merit criteria'}</button></div></div><p>Ranked by Level {level - 1} marks, then fastest time. {data?.frozen ? 'Selections are closed.' : 'You can revoke access until the student starts.'}</p>
+      <p>Ranked by Level {level - 1} marks, then fastest time. {data?.frozen ? 'Selections are closed.' : 'You can revoke access until the student starts.'}</p>
       {error ? <p role="alert">{error}</p> : !data ? <Loading /> :
         !data.rows.length ? <p className="merit-empty">{data.qualified ? 'No matching students on this page.' : 'Students will appear here after passing Level ' + (level - 1) + '.'}</p> :
         <div className="scroll">
@@ -100,7 +78,7 @@ export default function Merit() {
               <td data-label="Access">{r.started ? 'Started' : r.selected ? <span className="yes">Selected</span> : data.frozen ? 'Not selected' : 'Pending'}</td>
               <td data-label="Action">{r.started || data.frozen ? <LockKeyhole size={16} aria-label="Locked" /> :
                 <button className={r.selected ? 'link' : 'btn small'} disabled={!!busy} onClick={() => toggle(r)}>
-                  {busy === r.id ? 'Saving…' : r.selected ? 'Revoke' : <><Check size={15} /> Select</>}
+                  {busy === r.id ? 'Saving…' : r.selected ? 'Revoke' : <><Check size={15} /> Allow next level</>}
                 </button>}</td>
             </tr>)}</tbody>
           </table>

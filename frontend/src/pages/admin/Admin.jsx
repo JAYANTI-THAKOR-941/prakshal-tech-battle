@@ -35,7 +35,7 @@ import Merit from './Merit'
 import './admin.css'
 const pages = {
   dashboard: ['Dashboard', LayoutDashboard],
-  merit: ['Merit List', Medal],
+  merit: ['Next Level Selection', Medal],
   students: [
     'Student Management',
     Users,
@@ -97,7 +97,7 @@ const pages = {
   settings: ['Settings', Settings, 'address phone email social', 'address phone email social'],
   'audit-logs': ['Audit Logs', ClipboardList, 'createdAt actor action target reason'],
 }
-const primary = ['dashboard','students','competitions','monitoring','merit','results','winners','settings']
+const primary = ['dashboard','students','competitions','monitoring','merit','leaderboard','results','winners','settings']
 const links = primary.map(p => ['/admin/' + p, pages[p][0], pages[p][1]])
 const words = (x) => x.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase())
 const bools = ['isActive', 'registration', 'participation', 'enabled', 'resolved']
@@ -127,10 +127,10 @@ function Summary() {
     <div className="stack">
       <div className="card row spread flex-wrap gap-3">
         <div>
-          <h3>Merit selection</h3>
-          <p>Review previous scores and grant access to the next level.</p>
+          <h3>Next level selection</h3>
+          <p>Manually choose students who can enter the next level.</p>
         </div>
-        <Link className="btn small" to="/admin/merit"><Medal size={17} /> Review merit list</Link>
+        <Link className="btn small" to="/admin/merit"><Medal size={17} /> Select students</Link>
       </div>
       <div className="admin-shortcuts">{["events","levels","games","reports","certificates"].map(p=><Link key={p} to={"/admin/"+p} className="card"><b>{pages[p][0]}</b><small>Manage →</small></Link>)}</div><div className="stats">
         {data.map(({ name, value, key }) => (
