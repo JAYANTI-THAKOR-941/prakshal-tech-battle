@@ -93,7 +93,7 @@ export async function seed(test = false) {
         { $set: { name: syllabus[21][0], instructions: syllabus[21][1] } },
       )
       await db.Game.updateOne(
-        { _id: 'h10', instructions: { $in: ['Fit compatible parts to the open case with power off. Inspect the machine and start it to check POST.', 'Build a basic study PC in six steps. The motherboard is already installed. Inspect your build, then start the PC.'] } },
+        { _id: 'h10', instructions: { $in: ['Build a Core i5 desktop with 8 GB DDR5 and a 512 GB NVMe SSD. Fit six components, inspect the build and power it on.', 'Fit compatible parts to the open case with power off. Inspect the machine and start it to check POST.', 'Build a basic study PC in six steps. The motherboard is already installed. Inspect your build, then start the PC.'] } },
         { $set: { instructions: syllabus[24][1] } },
       )
       await db.Game.updateOne(

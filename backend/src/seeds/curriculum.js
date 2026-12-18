@@ -91,7 +91,7 @@ export const syllabus = [
   ['Disk Management Simulator', 'Complete five independent tasks on virtual 500 GB disks. Select a partition, preview an action and apply it. Each task is worth four marks.'],
   [
     'Virtual PC Assembly',
-    'Build a Core i5 desktop with 8 GB DDR5 and a 512 GB NVMe SSD. Fit six components, inspect the build and power it on.',
+    'Spend up to ₹35,000 in the virtual shop. Build a Core i5-12400 PC with 8 GB DDR5, 512 GB NVMe, integrated graphics and a 450 W or larger ATX power supply.',
   ],
   [
     'BIOS Simulator',

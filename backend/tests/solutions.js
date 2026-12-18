@@ -17,6 +17,10 @@ export function solve({ view: v, key }) {
         test: true,
       }
     case 'h10':
+      if (v.rig === 'pc-shop') return {
+        ...v.build.map((_, i) => key[i]), chassis: v.cases[0].name,
+        purchased: true, order: [0,1,2,3,4,5], inspect: true, boot: true,
+      }
       return { ...key, order: Array.from({ length: v.build?.length ?? 12 }, (_, i) => i) }
     default:
       return { ...key }

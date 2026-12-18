@@ -295,9 +295,12 @@ async function play(p, v, s) {
       await button('Test connectivity')
       break
     case 'h10':
+      for (const i of s.order) await button('Add ' + s[i])
+      await button('Add ' + s.chassis)
+      await button('Buy & assemble')
       for (const i of s.order) {
-        await button(s[i])
-        await button('Install part')
+        await button('Pick ' + s[i])
+        await button('Fit ' + v.build[i].title)
       }
       await button('Inspect build')
       await button('Start PC')

@@ -315,31 +315,36 @@ export async function generate(game, scenarios = loadScenarios) {
       view.brief = prefix + '0/24 • Gateway .1 • Printer .50 • PCs .10 through .99 except .50'
       break
     case 'h10': {
-      view.rig = 'intel-ddr5'
-      const steps = [
-        ['Motherboard', 'Which board fits the Core i5-12400 and DDR5 memory?',
-          'Look for both LGA1700 and DDR5. A DDR4 board cannot take DDR5 memory.',
-          'B760M · LGA1700 · DDR5', 'B760M · LGA1700 · DDR4', 'B650M · AM5 · DDR5'],
-        ['Processor', 'Which Core i5-12400 can run the display without a graphics card?',
-          'The F version needs a separate graphics card. Pick the i5 with integrated graphics.',
-          'Core i5-12400 · UHD 730', 'Core i5-12400F · No graphics', 'Core i3-12100 · UHD 730'],
-        ['Memory', 'Which single stick gives this desktop 8 GB of DDR5 memory?',
-          'Choose the full-size DIMM. SO-DIMMs are smaller laptop modules.',
-          '8 GB DDR5 DIMM', '8 GB DDR5 SO-DIMM', '8 GB DDR4 DIMM'],
-        ['Storage', 'Which drive meets the 512 GB NVMe requirement and fits the M.2 slot?',
-          'Check the capacity and the interface. SATA and NVMe are different.',
-          '512 GB M.2 NVMe SSD', '256 GB M.2 NVMe SSD', '512 GB SATA 2.5-inch SSD'],
-        ['CPU cooler', 'Which cooler mounts directly over the Intel processor?',
-          'Match the cooler bracket to LGA1700. Thermal paste is already applied.',
-          'LGA1700 CPU cooler', 'AM4 CPU cooler', '120 mm case fan'],
-        ['Power supply', 'The brief calls for an ATX unit rated at least 450 W. Which one fits?',
-          'Match both ATX and the wattage. The simulator connects board, CPU and fan cables for you.',
-          '500 W ATX PSU', '350 W ATX PSU', '500 W SFX PSU'],
+      view.rig = 'pc-shop'
+      view.budget = 35000
+      view.cases = [
+        { name: 'Air Mini', price: 2200 }, { name: 'Air Mini RGB', price: 3400 },
       ]
-      view.build = steps.map(([title, question, hint, ...options]) => ({
-        title, question, hint, options: shuffle(options),
+      // Fixed classroom prices, independent of real-world inventory.
+      const catalog = [
+        ['Motherboard', 'Use a micro-ATX board with an LGA1700 socket and DDR5 slots.',
+          ['B760M DDR5', 'LGA1700 · DDR5', 8500], ['B760M D4', 'LGA1700 · DDR4', 7100],
+          ['B650M', 'AM5 · DDR5', 9100]],
+        ['Processor', 'The monitor uses integrated graphics. Intel F models need a separate graphics card.',
+          ['Core i5-12400', 'LGA1700 · UHD 730', 11500], ['Core i5-12400F', 'LGA1700 · No graphics', 9900],
+          ['Core i3-12100', 'LGA1700 · UHD 730', 7800]],
+        ['Memory', 'Choose a full-size 8 GB DDR5 desktop DIMM. A SO-DIMM is for laptops.',
+          ['8 GB DDR5', 'Desktop DIMM', 2400], ['8 GB DDR5 Mobile', 'Laptop SO-DIMM', 2200],
+          ['8 GB DDR4', 'Desktop DIMM', 1700]],
+        ['Storage', 'Match both the 512 GB capacity and the NVMe interface.',
+          ['512 GB NVMe', 'M.2 · PCIe', 3200], ['256 GB NVMe', 'M.2 · PCIe', 2100],
+          ['512 GB SATA', '2.5-inch · SATA', 2600]],
+        ['CPU cooler', 'Match the socket. Both Intel coolers include thermal paste.',
+          ['Intel Air', 'LGA1700 · Standard', 1100], ['AMD Air', 'AM4 · Standard', 950],
+          ['Intel Quiet', 'LGA1700 · Low noise', 2400]],
+        ['Power supply', 'Choose an ATX power supply of at least 450 W.',
+          ['500 W Bronze', 'ATX · 80 Plus Bronze', 3100], ['350 W Basic', 'ATX · Standard', 1800],
+          ['650 W Gold', 'ATX · 80 Plus Gold', 5600]],
+      ]
+      view.build = catalog.map(([title, hint, ...items]) => ({
+        title, hint, products: shuffle(items.map(([name, spec, price]) => ({ name, spec, price }))),
       }))
-      key = { ...steps.map(row => row[3]), inspect: true, boot: true }
+      key = { ...catalog.map(row => row[2][0]), alternatives: {4:'Intel Quiet', 5:'650 W Gold'} }
       break
     }
     case 'h11': {

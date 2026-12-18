@@ -118,6 +118,22 @@ export function check({ view: v, key }, s = {}) {
   }
   if (id === 'h10') {
     const order = list(s.order)
+    if (v.rig === 'pc-shop') {
+      const chassis = v.cases.find(item => item.name === s.chassis)
+      const items = v.build.map((row, i) => row.products.find(item => item.name === s[i]))
+      const total = items.reduce((sum, item) => sum + (item?.price || 0), chassis?.price || 0)
+      const paid = order.length <= v.build.length && !!chassis && items.every(Boolean) && total <= v.budget && s.purchased === true
+      const choices = items.map((item,i) => paid && (item.name === key[i] || item.name === key.alternatives[i]))
+      const fitted = choices.map(() => false)
+      const requires = [[], [0], [0], [0], [1], []]
+      for (const i of order) {
+        if (Number.isInteger(i) && choices[i] && unique(order,i) && requires[i].every(j => fitted[j]))
+          fitted[i] = true
+      }
+      const inspected = fitted.every(Boolean) && s.inspect === true
+      return [...choices.flatMap((ok,i) => [ok,ok,fitted[i],fitted[i]]),
+        ...Array(3).fill(inspected), ...Array(3).fill(inspected && s.boot === true)]
+    }
     if (v.build) {
       const parts = v.build.map((_, i) => order[i] === i && unique(order, i) && s[i] === key[i])
       const inspected = parts.every(Boolean) && s.inspect === true

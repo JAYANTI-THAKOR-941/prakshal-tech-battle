@@ -67,12 +67,7 @@ export function Thumbnail({i,name}){
 }
 export function IntelTower({s,index}){
   return <svg className="rig-tower" viewBox="0 0 440 425" role="img" aria-label={'Open PC case. '+(s.boot?'Powered on':index<6?'Highlighted location for step '+(index+1):'All components fitted')}>
-    <defs>
-      {[['rigSteel','#9bacc3','#455873','#1b2639'],['rigGlow','#5effd8','#44a9ff','#b18aff'],['rigSilver','#fff','#b5cbdf','#e4efff'],['rigFrame','#445876','#1c2a42','#0b1324']].map(([id,a,b,c])=>
-        <linearGradient id={id} key={id} x2="1" y2="1"><stop stopColor={a}/><stop offset=".55" stopColor={b}/><stop offset="1" stopColor={c}/></linearGradient>)}
-      <pattern id="rigPins" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#202937"/><circle cx="2" cy="2" r="1" fill="#c8aa74"/></pattern>
-      <pattern id="rigGrid" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#91adcb" opacity=".33"/></pattern>
-    </defs>
+    <Materials/>
     <ellipse cx="212" cy="387" rx="186" ry="20" fill="#030912" opacity=".6"/>
     <g transform="translate(36 36) skewY(5)">
       <path d="M0 0L74 -30H364L290 0Z" fill="url(#rigSteel)" stroke="#768fa9"/>
@@ -100,5 +95,33 @@ export function IntelTower({s,index}){
       </g>)}
       <circle cx="273" cy="16" r="5" fill={s.boot?'#51ffb9':'#7c90aa'}/>
     </g>
+  </svg>
+}
+
+
+function Materials() {
+  return (
+    <defs>
+      {[['rigSteel','#9bacc3','#455873','#1b2639'],['rigGlow','#5effd8','#44a9ff','#b18aff'],['rigSilver','#fff','#b5cbdf','#e4efff'],['rigFrame','#445876','#1c2a42','#0b1324']].map(([id,a,b,c])=>
+        <linearGradient id={id} key={id} x2="1" y2="1"><stop stopColor={a}/><stop offset=".55" stopColor={b}/><stop offset="1" stopColor={c}/></linearGradient>)}
+      <pattern id="rigPins" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#202937"/><circle cx="2" cy="2" r="1" fill="#c8aa74"/></pattern>
+      <pattern id="rigGrid" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#91adcb" opacity=".33"/></pattern>
+    </defs>
+  )
+}
+
+// Coordinate system shared by the installed components and the accessible slot controls.
+export const mounts = [[132,132,426,426],[282,212,114,128],[450,154,20,226],
+  [244,362,178,36],[246,180,188,188],[100,630,302,126]]
+export function ShopParts({s}) {
+  return <svg aria-hidden="true" viewBox="0 0 900 900">
+    <Materials/>
+    {s.order.includes(5) && s.order.includes(0) && repeat(4,i=>
+      <path d={`M534 ${251+i*12} Q${610+i*10} 258 ${562+i*7} 417 T360 706`}
+        stroke={i%2?'#121725':'#405268'} strokeWidth="10" fill="none"/>)}
+    {mounts.map(([x,y],i)=>s.order.includes(i) &&
+      <g key={i} transform={`translate(${x} ${y}) scale(2)`}>
+        <Part i={i} name={s[i]} boot={s.boot}/>
+      </g>)}
   </svg>
 }
