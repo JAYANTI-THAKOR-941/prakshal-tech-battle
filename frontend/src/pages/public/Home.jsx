@@ -9,7 +9,7 @@ import {
   Cpu,
   Cable,
   Network,
-  Stethoscope,
+  Terminal,
   MonitorCog,
   Globe,
   Play,
@@ -90,7 +90,7 @@ export default function Home() {
             {previews
               .filter((id) => games.some((g) => g._id === id))
               .map((id) => {
-                const Icon = [Cpu, Cable, Network, Stethoscope, MonitorCog, Globe][previews.indexOf(id)]
+                const Icon = [Cpu, Cable, Network, Terminal, MonitorCog, Globe][previews.indexOf(id)]
                 return (
                   <button className="card row" key={id} onClick={() => show(id)}>
                     <Icon />

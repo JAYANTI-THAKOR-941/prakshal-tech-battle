@@ -11,6 +11,7 @@ const StudyPC = lazy(() => import('./hardware/level2/StudyPC'))
 const DiskLab = lazy(() => import('./hardware/level2/DiskLab'))
 const WindowsSettings = lazy(() => import('./hardware/level2/WindowsSettings'))
 const ServiceLab = lazy(() => import('./hardware/level2/ServiceLab'))
+const Support = lazy(() => import('./hardware/level3/Support'))
 const Hardware = lazy(() => import('./hardware/Hardware'))
 const shared = {
   n1: Identify, n2: Identify, n3: Patch, n4: Patch, n5: Rapid,
@@ -19,6 +20,7 @@ const shared = {
 }
 
 function componentFor(v) {
+  if (v.activity === 'it-support') return Support
   if (v.rig === 'pc-shop') return PCShop
   if (v.rig === 'intel-ddr5') return IntelPC
   if (v.id === 'h10' && v.build) return StudyPC

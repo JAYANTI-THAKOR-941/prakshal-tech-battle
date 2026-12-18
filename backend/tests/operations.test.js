@@ -133,7 +133,7 @@ test('physical constraints, subnet and OSI assignments affect grades', async () 
     if (id === 'n11') state[0] = ch.view.prefix + '255'
     if (id === 'n15') state[2].ip = state[1].ip
     if (id === 'h10') state.order.reverse()
-    if (id === 'h15') state.off = false
+    if (id === 'h15') delete state[7]
     assert.ok(grade(ch, state, 30) < 30)
   }
 })

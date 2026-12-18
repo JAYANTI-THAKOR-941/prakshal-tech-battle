@@ -271,18 +271,13 @@ async function play(p, v, s) {
       }
       break
     case 'n13':
-    case 'h12':
-    case 'h14':
       for (let i = 0; i < 3; i++) {
         await click('.tabs button', i)
         await click('.diagnostic button')
         const len = v.fields.length / 3
-        if (v.id === 'h14') await button(s[i * len])
-        await fields(Array.from({ length: len }, (_, k) => i * len + k).slice(v.id === 'h14' ? 1 : 0))
-        if (v.id !== 'h12') {
-          await button(v.id === 'h14' ? 'Perform repair & test' : 'Apply fix & retest link')
-          await expect(stage).toContainText('Service test passed')
-        }
+        await fields(Array.from({ length: len }, (_, k) => i * len + k))
+        await button('Apply fix & retest link')
+        await expect(stage).toContainText('Service test passed')
       }
       break
     case 'n15':
@@ -307,29 +302,79 @@ async function play(p, v, s) {
       await stage.locator('.pc-success').waitFor()
       break
     case 'h11':
-      await click('.options button', 4)
-      await button('Restore defaults')
-      for (const [tab, idx] of [
-        [0, [0, 1]],
-        [1, [2]],
-        [2, [4]],
-        [3, [3]],
-      ]) {
-        await click('.options button', tab)
-        await fields(idx)
+      await select('.it-lab select',0,s[0].region)
+      await select('.it-lab select',1,s[0].layout)
+      await button('Next')
+      await button(s[1].edition)
+      await button('Next')
+      await button(s[2].type)
+      await button('Next')
+      await button(s[3].disk)
+      await stage.getByLabel('New partition size (GB)').fill(s[3].size)
+      await button('Next')
+      await stage.getByLabel('Device name').fill(s[4].name)
+      await button('Install Windows')
+      await stage.locator('.it-finish').waitFor()
+      break
+    case 'h12':
+      for (const {cmd} of Object.values(s)) {
+        await stage.getByLabel('Command',{exact:true}).fill(cmd)
+        await button('Run')
       }
-      await click('.options button', 4)
-      await button('Save and exit (F10)')
       break
     case 'h13':
-      for (let i = 0; i < v.fields.length; i++) await button(s[i])
+      await stage.getByLabel('User name').fill(s[0].user)
+      await select('.it-lab select',0,s[0].role)
+      await button('Create user')
+      await button(s[1].card)
+      await stage.locator('.it-primary').click()
+      await select('.it-lab select',0,s[2].training)
+      await select('.it-lab select',1,s[2].finance)
+      await button('Apply permissions')
+      break
+    case 'h14':
+      for(const [i,job] of v.jobs.entries()) {
+        await button(job.title)
+        if(i===0) await stage.getByRole('switch',{name:'Media updater'}).click()
+        if(i===1) {
+          await select('.it-lab select',0,s[i].output)
+          await stage.getByRole('switch',{name:'Mute'}).click()
+          await stage.getByLabel('Volume',{exact:true}).press('Home')
+          for(let n=0;n<5;n++) await stage.getByLabel('Volume',{exact:true}).press('ArrowRight')
+        }
+        if(i===2) await button(s[i].boot)
+        if(i===3) await button('Restore Budget.xlsx')
+        await button(i===2?'Restart & test':'Apply & test')
+        await stage.locator('.it-good').waitFor()
+      }
       break
     case 'h15':
-      await button('Inspect components')
-      await button('Power down')
-      for (let i = 0; i < 4; i++) await select('select', i, i === 3 ? s.bootDevice : s[i])
-      await button('Power on & test')
-      await expect(stage.locator('.desktopSim')).toBeVisible()
+      for (const [i,job] of v.jobs.entries()) {
+        await button('Open '+job.title)
+        const form=stage.locator('form.it-window')
+        if(i===0) await form.getByLabel('Device name').fill(s[i].name)
+        if(i===1) {
+          await form.getByLabel('User name').fill(s[i].user)
+          await select('.it-window select',0,s[i].role)
+        }
+        if(i===2) await button(s[i].app)
+        if(i===3) await select('.it-window select',0,s[i].target)
+        if(i===4) {
+          await select('.it-window select',0,s[i].folder)
+          await select('.it-window select',1,s[i].permission)
+        }
+        if(i===5) {
+          await select('.it-window select',0,s[i].device)
+          await form.getByRole('switch').click()
+        }
+        if(i===6) {
+          await select('.it-window select',0,s[i].mode)
+          for (const [n,k] of ['ip','mask','gateway'].entries()) await form.locator('input').nth(n).fill(s[i][k])
+        }
+        await form.locator('.it-primary').click()
+      }
+      await button('Verify workstation')
+      await stage.locator('.it-good').waitFor()
       break
     default:
       throw Error(v.id)

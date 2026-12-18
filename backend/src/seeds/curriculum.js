@@ -13,7 +13,7 @@ export const tracks = [
     'Hardware Heroes',
     'Identify. Assemble. Repair.',
     'Identify computer components, assemble virtual computers and troubleshoot hardware problems.',
-    ['Hardware Hunter', 'PC Builder', 'Hardware Doctor'],
+    ['Hardware Hunter', 'PC Builder', 'IT Support Engineer'],
   ],
 ]
 export const syllabus = [
@@ -93,26 +93,11 @@ export const syllabus = [
     'Virtual PC Assembly',
     'Spend up to ₹35,000 in the virtual shop. Build a Core i5-12400 PC with 8 GB DDR5, 512 GB NVMe, integrated graphics and a 450 W or larger ATX power supply.',
   ],
-  [
-    'BIOS Simulator',
-    'Inspect the firmware tabs, record the hardware readings, restore defaults and change the first boot device. Save and exit.',
-  ],
-  [
-    'Fault Finder',
-    'Inspect the affected PC and isolate the failed subsystem using both symptoms and diagnostic evidence.',
-  ],
-  [
-    'Compatibility Challenge',
-    'Build a parts list that meets the client specification and fits the cabinet.',
-  ],
-  [
-    'Repair Challenge',
-    'Select the correct virtual service tool, perform diagnostics and complete each repair.',
-  ],
-  [
-    'Bring the PC Back to Life',
-    'Inspect the symptoms, shut down, service the faulty parts, configure boot priority and complete POST.',
-  ],
+  ['Windows Installation Simulator','Configure a fresh Windows 11 installation on a virtual disk. Follow the work order and review the partition before installing.'],
+  ['CMD Master','Complete five tasks in the simulated Windows command prompt. Type help to list available commands.'],
+  ['User Account Manager','Set up a local trainee account, rotate its lab password and apply folder permissions. Use only the supplied practice credentials.'],
+  ['Windows Troubleshooting','Resolve four support tickets. Inspect the evidence, adjust settings and retest each repair.'],
+  ['Office PC Setup Challenge','Use the desktop apps to prepare a workstation. Complete the seven setup requests and run final verification.'],
 ]
 export const hardware = `CPU|executes program instructions
 RAM|stores the running application's working data temporarily

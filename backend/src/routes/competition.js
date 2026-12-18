@@ -229,6 +229,10 @@ router.post(['/games/:id/:action', '/levels/:id/submit'], ...student, async (req
   )
   if (action === 'test') {
     const { view, key } = g.assignedChallenge
+    if (view.activity === 'it-support' && ['h14','h15'].includes(id)) {
+      const result = check(g.assignedChallenge,b.state)
+      return res.json({review:view.jobs.map((_,i)=>result[id==='h15'?4*i:i]),ok:result.every(Boolean)})
+    }
     ensure(!view.activity && !(id === 'h5' && view.fields), 'Test unavailable', 403)
     ensure(
       ['n6', 'n8', 'n14', 'n15', 'h10', 'h15', 'h5', 'h14', 'n13'].includes(id),

@@ -1,3 +1,4 @@
+import { checkSupport } from '../validation/support.js'
 const list = (x) => (Array.isArray(x) ? x : [])
 const unique = (values, v) => values.filter((x) => x === v).length === 1
 const port = (x) => Number.isInteger(x) && x >= 1 && x <= 8
@@ -82,6 +83,7 @@ export function lab(v, s) {
   }
 }
 export function check({ view: v, key }, s = {}) {
+  if (v.activity === 'it-support') return checkSupport({view:v,key},s)
   const id = v.id
   if (v.activity === 'disk-management') {
     return Object.entries(key).flatMap(([i, expected]) => {

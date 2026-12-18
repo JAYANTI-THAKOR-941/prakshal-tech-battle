@@ -1,3 +1,4 @@
+import { supportChallenge } from './support.js'
 import { shortcutChallenge } from './shortcuts.js'
 import { serviceLab } from './service-labs.js'
 import { drawCCNA } from '../../seeds/ccna.js'
@@ -50,16 +51,6 @@ const parts = [
   'CPU Fan Header',
   'Front Panel Header',
 ]
-const bootFaults = [
-  ['Memory LED • open latch', 'Reseat RAM'],
-  ['CPU LED • EPS socket empty', 'Connect EPS'],
-  ['Storage LED • data lead loose', 'Connect SATA'],
-  ['CPU thermal trip • mount uneven', 'Refit cooler'],
-  ['Fan tachometer • 0 RPM, plug loose', 'Connect CPU fan'],
-  ['No signal • cable in inactive port', 'Move cable to GPU'],
-  ['No standby LED • ATX plug loose', 'Seat ATX plug'],
-  ['Drive self-test failed', 'Replace drive'],
-]
 async function loadScenarios(category) {
   const { Scenario } = await import('../../models/index.js')
   return Scenario.find({ category }).lean()
@@ -74,6 +65,7 @@ export async function generate(game, scenarios = loadScenarios) {
     image: game.image,
     variation: pick(game.variations) || '',
   }
+  if (['h11','h12','h13','h14','h15'].includes(id)) return supportChallenge(view, pick)
   if (id === 'h7') return shortcutChallenge(view, shuffle)
   if (['h8', 'h9'].includes(id)) return serviceLab(view, shuffle)
   let key = {}
@@ -94,7 +86,6 @@ export async function generate(game, scenarios = loadScenarios) {
   const prefix = '192.168.' + (10 + randomInt(160)) + '.'
   const mask = '255.255.255.0',
     ssid = 'Prakshal-' + randomInt(100, 1000)
-  const target = pick(['NVMe SSD', 'USB recovery', 'SATA SSD'])
   switch (id) {
     case 'h1':
     case 'n1':
@@ -260,14 +251,11 @@ export async function generate(game, scenarios = loadScenarios) {
         return label
       })
       break
-    case 'n13':
-    case 'h12':
-    case 'h14': {
-      const set = await scenarios(id === 'n13' ? 'networking' : 'hardware')
+    case 'n13': {
+      const set = await scenarios('networking')
       const selected = take(set, 3)
       view.tickets = selected.map(({ symptom, evidence }) => ({ symptom, evidence }))
-      const cols =
-        id === 'h14' ? ['tool', 'fault', 'repair'] : id === 'h12' ? ['fault'] : ['fault', 'repair']
+      const cols = ['fault','repair']
       fields(
         selected.flatMap((ticket, i) =>
           cols.map((c) => [
@@ -282,7 +270,7 @@ export async function generate(game, scenarios = loadScenarios) {
       )
       selected.forEach((_, i) => {
         key['inspect' + i] = true
-        if (id !== 'h12') key['apply' + i] = true
+        key['apply' + i] = true
       })
       break
     }
@@ -345,49 +333,6 @@ export async function generate(game, scenarios = loadScenarios) {
         title, hint, products: shuffle(items.map(([name, spec, price]) => ({ name, spec, price }))),
       }))
       key = { ...catalog.map(row => row[2][0]), alternatives: {4:'Intel Quiet', 5:'650 W Gold'} }
-      break
-    }
-    case 'h11': {
-      const ram = pick(['16 GB', '32 GB']),
-        cpu = pick(['Ryzen 5 7600', 'Core i5-12400']),
-        temp = randomInt(35, 59) + ' °C'
-      view.system = [ram, cpu, 'NVMe + SATA', temp]
-      view.brief = 'Restore defaults then boot from ' + target
-      fields([
-        ['Installed memory', ram, '8 GB', '16 GB', '32 GB'],
-        ['Processor', cpu, 'Ryzen 5 7600', 'Core i5-12400'],
-        ['Detected drives', 'NVMe + SATA', 'None', 'SATA only'],
-        ['CPU temperature', temp, '75 °C', '21 °C'],
-        ['Boot option #1', target, 'USB recovery', 'NVMe SSD', 'SATA SSD'],
-      ])
-      key.defaults = true
-      key.saved = true
-      break
-    }
-    case 'h13': {
-      const amd = pick([true, false])
-      view.brief =
-        (amd
-          ? 'AM5 B650 board • Ryzen 7000 • DDR5'
-          : 'LGA1700 B660 DDR4 board • Intel 12th gen • DDR4') +
-        ' • microATX • 32 GB max • NVMe only • 650 W minimum • dual 8-pin PCIe • GPU ≤ 300 mm'
-      fields([
-        ['CPU', amd ? 'Ryzen 5 7600' : 'Core i5-12400', 'Ryzen 5 7600', 'Core i5-12400', 'Ryzen 5 5600'],
-        ['Memory', amd ? 'DDR5 32 GB' : 'DDR4 32 GB', 'DDR5 32 GB', 'DDR4 32 GB', 'DDR5 64 GB'],
-        ['Storage', 'NVMe', 'M.2 SATA', 'SATA HDD'],
-        ['Power supply', '750 W • 2×8', '550 W • 2×8', '750 W • 1×8'],
-        ['Case supports', 'microATX', 'Mini-ITX only'],
-        ['Cooler bracket', amd ? 'AM5' : 'LGA1700', 'AM5', 'LGA1700'],
-        ['GPU length', '285 mm', '310 mm'],
-      ])
-      break
-    }
-    case 'h15': {
-      const faults = take(bootFaults, 3)
-      view.items = faults.map((f) => f[0])
-      view.choices = shuffle(bootFaults.map((f) => f[1]))
-      view.target = pick(['SATA SSD', 'NVMe SSD'])
-      key = { ...faults.map((f) => f[1]), off: true, inspect: true, bootDevice: view.target, boot: true }
       break
     }
     default:

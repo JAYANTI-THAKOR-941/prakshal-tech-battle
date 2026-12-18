@@ -50,7 +50,7 @@ export async function seed(test = false) {
         levelId: _id[0] + Math.ceil((i + 1) / 5),
         order: i + 1,
         marks: (t
-          ? [20, 20, 20, 20, 20, 20, 15, 15, 20, 30, 15, 20, 20, 15, 30]
+          ? [20, 20, 20, 20, 20, 20, 15, 15, 20, 30, 20, 15, 15, 20, 30]
           : [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 15, 20, 15, 30])[i],
         variations: [],
       })),
@@ -75,6 +75,12 @@ export async function seed(test = false) {
       ))
     }
     if (_id === 'hardware') {
+      await db.Level.updateOne({_id:'h3',name:'Hardware Doctor'},{$set:{name:levels[2]}})
+      const retired = ['BIOS Simulator','Fault Finder','Compatibility Challenge','Repair Challenge','Bring the PC Back to Life']
+      await Promise.all(retired.map((name,i) => {
+        const [next,instructions] = syllabus[25+i]
+        return db.Game.updateOne({_id:'h'+(11+i),name},{$set:{name:next,instructions,marks:[20,15,15,20,30][i]}})
+      }))
       await db.Game.updateOne({ _id: 'h5', name: 'Memory Master' }, {
         $set: { name: syllabus[19][0], instructions: syllabus[19][1] },
       })
