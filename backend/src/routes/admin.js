@@ -1,3 +1,4 @@
+import { meritRows } from '../engine/competition/merit.js'
 import { Router } from 'express'
 import { z } from 'zod'
 import multer from 'multer'
@@ -115,6 +116,49 @@ admin.post('/upload', upload, async (req, res) => {
   })
   const uploaded = await cloudinary.uploader.upload(uri, { resource_type: 'image', folder: 'battle' })
   res.json({ url: uploaded.secure_url })
+})
+const meritQuery = z.object({ track: category, level: z.coerce.number().int().min(2).max(3) })
+const frozen = e => Boolean(e.publishing || e.published || e.status === 'archived')
+admin.get('/merit', async (req, res) => {
+  const { track, level } = meritQuery.parse(req.query)
+  const event = await db.activeEvent()
+  const attempts = await db.Enrollment.find({
+    eventId: event._id, competitionId: track, current: true,
+    ['progress.levels.' + (level - 2) + '.status']: 'qualified',
+  }).select('studentId approvedLevel status progress.levels.number progress.levels.status progress.levels.score progress.levels.startedAt progress.levels.submittedAt')
+    .populate('studentId', 'fullName rollNumber batch').lean()
+  const rows = meritRows(attempts, level)
+  const visibleRows = req.query.filter === 'selected' ? rows.filter(r => r.selected || r.started)
+    : req.query.filter === 'pending' ? rows.filter(r => !r.selected && !r.started) : rows
+  const search = String(req.query.search || '').trim().toLowerCase()
+  const matches = visibleRows.filter(r => [r.name, r.roll, r.batch].some(x => x?.toLowerCase().includes(search)))
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1)
+  res.json({
+    event: event.name, frozen: frozen(event), qualified: rows.length,
+    selected: rows.filter(r => r.selected || r.started).length,
+    total: matches.length, rows: matches.slice((page - 1) * 30, page * 30),
+  })
+})
+admin.post('/merit/:id', async (req, res) => {
+  const { track, level, selected } = meritQuery.extend({ selected: flag }).strict().parse(req.body)
+  const event = await db.activeEvent()
+  ensure(!frozen(event), 'Selections are closed for this event', 409)
+  const id = z.string().regex(/^[a-f0-9]{24}$/i).parse(req.params.id)
+  // Increment the document version so a concurrent start cannot use a revoked approval.
+  const a = await db.Enrollment.findOneAndUpdate({
+    _id: id, eventId: event._id, competitionId: track, current: true, status: 'qualified',
+    'progress.levels': { $size: level - 1 },
+    ['progress.levels.' + (level - 2) + '.number']: level - 1,
+    ['progress.levels.' + (level - 2) + '.status']: 'qualified',
+    approvedLevel: selected ? { $ne: level } : level,
+  }, {
+    ...(selected ? { $set: { approvedLevel: level } } : { $unset: { approvedLevel: 1 } }),
+    $inc: { __v: 1 },
+  }).select('_id')
+  ensure(a, 'Selection changed or level already started. Refresh the merit list.', 409)
+  await db.audit(req.user, (selected ? 'Grant' : 'Revoke') + ' Level ' + level, a.id, track)
+  req.changed()
+  res.json({ ok: true })
 })
 admin.get('/dashboard', async (req, res) => res.json(await stats(await db.activeEvent())))
 admin.get('/students/:id', async (req, res) => {

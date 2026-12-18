@@ -1,0 +1,24 @@
+.merit, .merit .scroll { min-width: 0; max-width: 100%; }
+.merit-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  border-radius: 16px;
+  background: linear-gradient(115deg, #123d25, #246344);
+  color: white;
+}
+.merit-banner small { color: #bcf294; font-weight: 700; }
+.merit-banner h3 { margin: 6px 0; }
+.merit-banner p { color: #e2f3e8; font-size: 14px; }
+.merit-count { display: grid; background: #ffffff14; padding: 12px 20px; border-radius: 12px; font-size: 13px; }
+.merit-count strong { color: #c4f998; font-size: 25px; }
+.merit-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.merit-controls label { display: grid; flex: 1 1 135px; gap: 6px; font-size: 13px; font-weight: 600; min-width: 0; }
+.merit-controls label:first-child, .merit-controls label:last-of-type { flex-basis: 195px; }
+.merit-controls :is(input,select,button) { min-width: 0; height: 42px; }
+.merit-empty { padding: 30px 12px; background: #f6faf4; border-radius: 10px; text-align: center; }
+.merit .scroll { overflow-x: auto; }
+.merit table { width: 100%; white-space: nowrap; }

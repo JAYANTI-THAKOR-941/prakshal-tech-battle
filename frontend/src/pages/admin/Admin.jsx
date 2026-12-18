@@ -32,9 +32,11 @@ import Panel from '../../layouts/Panel'
 import { store, base, http, warn, useData, socket, useNow, duration, date } from '../../api'
 import { Loading, Modal, Empty, Fullscreen } from '../../components/common/UI'
 import { Board } from '../../components/home/Board'
+import Merit from './Merit'
 import './admin.css'
 const pages = {
   dashboard: ['Dashboard', LayoutDashboard],
+  merit: ['Merit Selection', Medal],
   students: [
     'Student Management',
     Users,
@@ -656,6 +658,8 @@ export default function Admin() {
     <Panel links={links} title={pages[name][0]} admin>
       {name === 'dashboard' ? (
         <Summary />
+      ) : name === 'merit' ? (
+        <Merit />
       ) : name === 'leaderboard' ? (
         <Board />
       ) : name === 'reports' ? (

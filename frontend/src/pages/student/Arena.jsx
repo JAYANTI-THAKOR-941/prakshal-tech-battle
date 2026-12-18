@@ -57,7 +57,7 @@ function Result({ attempt: a, previous, proceed }) {
               : winner
               ? 'Competition winner!'
               : a.status === 'qualified'
-                ? 'Level qualified'
+                ? 'Level passed · Awaiting merit selection'
                 : 'Level failed • Eliminated'}
         </h2>
         {finished && (
@@ -77,7 +77,7 @@ function Result({ attempt: a, previous, proceed }) {
           </button>
         ) : (
           <Link className="btn" to="/dashboard">
-            {practice ? 'Choose another practice' : a.result ? 'Final result summary' : 'Continue to Level ' + (l.number + 1)}
+            {practice ? 'Choose another practice' : a.result ? 'Final result summary' : 'Check selection on dashboard'}
           </Link>
         )}
       </section>

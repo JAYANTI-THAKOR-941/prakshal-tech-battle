@@ -89,7 +89,7 @@ const policies = {
     ],
     [
       'Qualification',
-      'Meet the passing score for each level to advance. A failed level ends the attempt. All students who clear Level 3 are winners.',
+      'Level 1 is open to all enrolled students during the event. Levels 2 and 3 each require a passing score in the previous level and separate admin selection from the merit list. A failed level ends the attempt. All students who clear Level 3 are winners.',
     ],
     [
       'Ranking',

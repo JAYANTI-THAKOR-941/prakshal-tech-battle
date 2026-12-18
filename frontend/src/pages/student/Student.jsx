@@ -180,7 +180,8 @@ function Journey({ a, detail }) {
   const total = site.games.filter((g) => levels.some((l) => l._id === g.levelId)).length
   const done = p.levels.flatMap((l) => l.games).filter((g) => g.status === 'submitted').length
   const next = levels.find((l) => l.number === (last?.number || 0) + 1)
-  const canStart = ['ready', 'qualified'].includes(status) && !!next
+  const pending = !user.practice && status === 'qualified' && next && a.approvedLevel !== next.number
+  const canStart = ['ready', 'qualified'].includes(status) && !!next && !pending
   async function start() {
     if (playing) return go('/arena')
     if (!canStart) return
@@ -212,6 +213,8 @@ function Journey({ a, detail }) {
                 ? user.practice ? 'Practice ended. Try again above.' : 'Eliminated • Your official attempt has ended.'
                 : playing
                   ? 'Level ' + last.number + ' in progress'
+                  : pending
+                    ? 'Level ' + last.number + ' passed. Waiting for admin selection for Level ' + next.number + '.'
                   : last
                     ? next ? 'Level qualified • ' + next.name + ' unlocked' : 'Next level unavailable. Please refresh or contact the administrator.'
                     : 'Starting Level 1 locks your choice. The timer continues if you leave.'}
@@ -235,6 +238,7 @@ function Journey({ a, detail }) {
                 <Play size={16} />
                 {playing
                   ? 'Resume Competition'
+                  : pending ? 'Awaiting merit selection'
                   : last
                     ? next ? 'Start Level ' + next.number : 'Next level unavailable'
                     : 'Start Competition'}
@@ -275,7 +279,7 @@ function Journey({ a, detail }) {
                 <summary>
                   <Icon />
                   <h4>{l.name}</h4>
-                  <small>{locked ? 'Locked' : attempt?.status || 'Available'}</small>
+                  <small>{pending && next._id === l._id ? 'Awaiting selection' : locked ? 'Locked' : attempt?.status || 'Available'}</small>
                 </summary>
                 <p>
                   {l.minutes} min • Pass {l.pass} •{' '}

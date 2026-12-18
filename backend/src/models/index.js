@@ -145,6 +145,7 @@ export const Enrollment = define(
     completedAt: Date,
     deadline: Date,
     attemptNumber: Number,
+    approvedLevel: { type: Number, enum: [2, 3] },
     progress: StudentProgress,
     result: Result,
     current: Boolean,

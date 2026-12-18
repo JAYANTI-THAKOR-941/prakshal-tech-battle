@@ -1,3 +1,4 @@
+import { canEnter } from './merit.js'
 import { Practice, Enrollment, activeEvent, Competition, Level, Game, Leaderboard } from '../../models/index.js'
 import { generate } from '../validation/challenges.js'
 import { grade, ranked, qualify } from '../scoring/index.js'
@@ -74,6 +75,7 @@ export async function start(user, id, selection) {
     number: a.progress.levels.length + 1,
   })
   ensure(l, 'Level locked', 403)
+  if (!practice) ensure(canEnter(a, l.number), 'Awaiting admin merit selection', 403)
   ensure(await Competition.exists({ _id: l.competitionId, ...(!practice && { enabled: true }) }), 'Competition unavailable', 403)
   const games = await Game.find({
     levelId: id,
@@ -113,6 +115,7 @@ export async function start(user, id, selection) {
     })
   }
   a.startedAt ||= now
+  if (!practice) a.approvedLevel = undefined
   a.isLocked = true
   a.status = 'playing'
   a.deadline = practice ? undefined : new Date(+now + l.minutes * 60000)

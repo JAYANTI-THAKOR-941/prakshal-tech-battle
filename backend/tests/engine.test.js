@@ -64,12 +64,31 @@ test('register, dual login, access controls, lock, persistence, timeout and elim
   await c('levels/h2/start', {}).expect(409)
 })
 test('both full runs, concurrency, ranking, publication, certificate verification and export', async () => {
+  const reviewer = client()
+  await reviewer('admin/login', { identifier: 'ROOT', password: payload(1).password }).expect(200)
   for (const [i, track] of ['networking', 'hardware'].entries()) {
     const c = client()
     await c('auth/register', payload(i + 2)).expect(201)
     await c('competitions/' + track + '/enroll', {}).expect(200)
     for (let l = 1; l <= 3; l++) {
-      const { body: a } = await c('levels/' + track[0] + l + '/start', {}).expect(200)
+      const start = 'levels/' + track[0] + l + '/start'
+      if (l > 1) {
+        await c(start, {}).expect(403)
+        const list = 'admin/merit?track=' + track + '&level=' + l
+        await c(list).expect(403)
+        const { body } = await reviewer(list).expect(200)
+        assert.equal(body.rows.length, 1)
+        const endpoint = 'admin/merit/' + body.rows[0].id
+        const decision = { track, level: l, selected: true }
+        await c(endpoint, decision).expect(403)
+        await reviewer(endpoint, { ...decision, level: l === 2 ? 3 : 2 }).expect(409)
+        await reviewer(endpoint, decision).expect(200)
+        await reviewer(endpoint, { ...decision, selected: false }).expect(200)
+        await c(start, {}).expect(403)
+        await reviewer(endpoint, decision).expect(200)
+      }
+      const { body: a } = await c(start, {}).expect(200)
+      if (l > 1) await reviewer('admin/merit/' + a._id, { track, level: l, selected: false }).expect(409)
       for (let n = 0; n < 5; n++) {
         const g = game(await db.Enrollment.findById(a._id))
         const path = 'games/' + g.gameId + '/submit'

@@ -29,7 +29,7 @@ export function Steps() {
         'Create Account',
         'Choose Competition',
         'Complete Challenges',
-        'Unlock Levels',
+        'Merit Selection',
         'Become a Winner',
       ].map((s, i) => {
         const Icon = [UserPlus, Swords, Gamepad2, UnlockKeyhole, Trophy][i]
@@ -70,7 +70,7 @@ export default function Home() {
         {[
           [ShieldCheck, 'Fair competition', 'Server-graded challenges and individual attempts.'],
           [Timer, 'Timed practical rounds', 'Complete each level before the timer expires.'],
-          [Trophy, 'Earn your achievement', 'Qualify through all three levels to become a winner.'],
+          [Trophy, 'Earn your achievement', 'Admins select qualifying students for Levels 2 and 3. Pass Level 3 to win.'],
         ].map(([Icon, title, description]) => (
           <article key={title}><span className="guide-icon"><Icon size={23} /></span><div><h3>{title}</h3><p>{description}</p></div></article>
         ))}
