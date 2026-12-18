@@ -243,8 +243,19 @@ async function play(p, v, s) {
       break
     case 'h9':
       for (const [i, task] of v.cases.entries()) {
-        await click('.service-tabs button', i)
-        for (let j = 0; j < task.length; j++) await button(s[task.offset + j])
+        await click('.disk-lab nav button', i)
+        for (const cmd of s[i]) {
+          await click('.dm-table button', cmd.target)
+          const names = { create: 'New Simple Volume', shrink: 'Shrink Volume', extend: 'Extend Volume',
+            format: 'Format', letter: 'Change Letter', delete: 'Delete Volume' }
+          await button(names[cmd.op])
+          if (cmd.size) await stage.locator('.dm-editor input').fill(String(cmd.size))
+          for (const value of [cmd.letter, cmd.fs, cmd.mode].filter(Boolean))
+            await stage.locator('.dm-editor select').filter({ has: p.locator('option[value="' + value + '"]') }).selectOption(value)
+          await button('Apply')
+          if (['delete', 'format'].includes(cmd.op)) await button('Confirm ' + cmd.op)
+        }
+        await expect(stage.locator('.dm-done')).toBeVisible()
       }
       break
     case 'n11':

@@ -93,6 +93,10 @@ export async function seed(test = false) {
         { $set: { name: syllabus[21][0], instructions: syllabus[21][1] } },
       )
       await db.Game.updateOne(
+        { _id: 'h9', name: 'Device Manager Lab' },
+        { $set: { name: syllabus[23][0], instructions: syllabus[23][1] } },
+      )
+      await db.Game.updateOne(
         { _id: 'h8', name: { $in: ['Windows Installation Simulator', 'Control Panel Challenge'] } },
         { $set: { name: syllabus[22][0], instructions: syllabus[22][1] } },
       )

@@ -1,0 +1,85 @@
+.playfield:has(.disk-lab) { grid-template-columns:minmax(184px,18%) minmax(0,1fr); grid-template-rows:auto 1fr; max-width:1430px }
+.stage:has(.disk-lab) { grid-area:1/2/3/3; padding:0; overflow:hidden; box-shadow:0 8px 26px #25456910 }
+.disk-lab { container-type:inline-size; color:#183049; font-size:14px }
+.disk-lab header,.disk-lab footer,.dm-line,.disk-lab button,.dm-drive-name,.dm-log { display:flex; align-items:center; gap:9px }
+.disk-lab header { background:linear-gradient(105deg,#102c46,#19527a); color:white; padding:17px 22px; font-size:17px }
+.disk-lab header small { margin-left:auto; font-size:13px; color:#d1e8ff }
+.disk-lab nav { display:grid; grid-template-columns:repeat(5,1fr); border-bottom:1px solid #dce6ef }
+.disk-lab button { font-size:13px; font-weight:600; min-height:36px; line-height:1.25 }
+.disk-lab nav button { padding:12px 0; justify-content:center; color:#486072 }
+.disk-lab nav b { display:grid; place-items:center; width:23px; height:23px; border-radius:50%; background:#ecf1f6; font-size:12px }
+.disk-lab nav button:hover,.disk-lab nav [aria-current] { background:#eff7ff; color:#095baa; box-shadow:inset 0 -3px #1876ce }
+.disk-lab nav [aria-current] b { color:white; background:#165fa8 }
+.dm-order { padding:20px 22px 14px }
+.dm-line,.disk-lab footer { justify-content:space-between }
+.dm-order h3 { font-size:22px }
+.dm-order small { padding:4px 10px; background:#e6f6eb; color:#18613b; border-radius:6px; white-space:nowrap; font-weight:700 }
+.dm-order p,.dm-tools p { margin:6px 0; line-height:1.5; font-size:14px; color:#445c70 }
+.dm-body { margin:0 22px; display:grid; grid-template-columns:minmax(0,1fr) clamp(230px,28%,295px); gap:18px }
+.dm-drive,.dm-tools { border:1px solid #d7e2eb; border-radius:12px; padding:17px; min-width:0 }
+.dm-drive-name svg { color:#1668aa }
+.dm-drive-name small { display:block; color:#347059; margin-top:2px }
+.dm-undo { color:#226498 }
+.dm-bar { display:flex; gap:3px; margin:20px 0; height:85px }
+.dm-bar button { position:relative; overflow:hidden; flex-direction:column; justify-content:center; gap:4px; min-width:0; border-radius:5px; background:color-mix(in srgb,var(--tone) 9%,white); color:var(--tone); border:1px solid color-mix(in srgb,var(--tone) 38%,white); border-top:8px solid var(--tone); font-size:16px }
+.dm-bar button small { font-size:12px }
+.dm-bar button.dm-free { background:repeating-linear-gradient(130deg,#f6f8fa 0 5px,#e1e7ed 5px 7px); font-size:13px }
+.dm-bar button:is([aria-pressed=true],:hover) { outline:2px solid var(--tone); outline-offset:1px }
+.dm-table { border:1px solid #dfe6ed; border-radius:8px; overflow:hidden }
+.dm-table > div,.dm-table button { width:100%; display:grid; grid-template-columns:2fr .8fr .8fr .8fr; text-align:left; gap:6px; padding:10px; font-size:12px }
+.dm-table > div { background:#f0f5fa; color:#4a6277; font-weight:600 }
+.dm-table button { min-height:43px; border-top:1px solid #e1e9ef; font-weight:500 }
+.dm-table button:is([aria-pressed=true],:hover) { background:#e6f3ff; color:#125b9f }
+.dm-table button[aria-pressed=true] { box-shadow:inset 3px 0 #1876ce }
+.dm-table button span:first-child { display:flex; align-items:center; gap:6px; font-weight:650 }
+.dm-table i { width:10px; height:10px; flex:none; border-radius:2px }
+.dm-hint,.dm-tools small,.disk-lab footer small { font-size:12px; color:#53697c; line-height:1.5 }
+.dm-hint { display:block; margin-top:12px }
+.dm-tools { background:#f4f8fc }
+.dm-tools p { font-size:13px; margin:6px 0 12px }
+.dm-ops { display:grid; gap:6px }
+.dm-ops button { padding:8px 10px; border-radius:6px; border:1px solid #c8d9e7; background:white; color:#184c78 }
+.dm-ops button:disabled { opacity:.58; background:transparent; color:#526474 }
+.dm-ops button:enabled:hover { border-color:#1876ce; background:#e3f1ff }
+.dm-ops button:last-child:enabled { color:#b03929 }
+.dm-editor label { display:grid; gap:4px; margin-top:9px; font-size:12px; font-weight:600 }
+.dm-editor :is(select,input) { padding:7px; min-width:0; width:100%; background:white; border:1px solid #bccddd; border-radius:6px; font-size:14px }
+.dm-preview { margin:12px 0 }
+.dm-preview .dm-bar { height:11px; margin:5px 0 }
+.dm-preview .dm-bar span { background:var(--tone); border-radius:2px }
+.dm-warning { background:#fff0e8; padding:12px; color:#a33c1f; border-radius:8px; margin:10px 0 }
+.dm-warning p { color:inherit; margin-bottom:0 }
+.dm-primary { background:#1266ae; color:white; padding:10px 14px; border-radius:8px; justify-content:center }
+.dm-editor .dm-primary { width:100% }
+.dm-primary.danger { background:#af3824 }
+.dm-done { display:grid; place-items:center; align-content:center; text-align:center; height:100%; gap:8px; color:#18674b }
+.dm-log { margin:13px 22px; flex-wrap:wrap; font-size:12px; color:#49607a }
+.dm-log span { background:#e7f4ef; color:#156448; padding:5px 8px; border-radius:5px }
+.disk-lab footer { margin:0; padding:12px 22px; border-top:1px solid #dce6ef; background:white; color:inherit }
+@media(max-width:1050px) {
+  .playfield:has(.disk-lab) { grid-template-columns:minmax(0,1fr) }
+  .stage:has(.disk-lab) { grid-area:auto }
+}
+@container(max-width:790px) {
+  .dm-body { grid-template-columns:minmax(0,1fr); gap:10px }
+  .dm-ops { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .dm-tools,.dm-drive { padding:12px }
+  .dm-bar { margin:12px 0; height:65px }
+  .dm-editor { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 12px }
+  .dm-editor > :not(label) { grid-column:1/-1 }
+}
+@container(max-width:520px) {
+  .disk-lab header,.disk-lab footer,.dm-order { padding:12px }
+  .disk-lab header { font-size:14px; gap:5px }
+  .disk-lab header small { font-size:11px }
+  .disk-lab nav button { flex-direction:column; font-size:11px; gap:4px; padding:8px 0 }
+  .dm-order h3 { font-size:18px }
+  .dm-body,.dm-log { margin:10px }
+  .dm-body { margin-top:0 }
+  .dm-table > div,.dm-table button { font-size:11px; padding:6px 4px; gap:3px; grid-template-columns:1.7fr .8fr .85fr .85fr }
+  .dm-table i,.dm-table svg,.dm-bar button small,.disk-lab footer small { display:none }
+  .dm-bar button,.dm-bar button.dm-free { font-size:11px }
+  .dm-bar button { min-width:23px }
+  .dm-ops button { font-size:12px; padding:5px; gap:4px; text-align:left }
+  .dm-ops svg { flex:none }
+}

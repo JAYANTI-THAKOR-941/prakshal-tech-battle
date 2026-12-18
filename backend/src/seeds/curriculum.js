@@ -88,7 +88,7 @@ export const syllabus = [
   ],
   ['Windows Shortcut Challenge', shortcutInstructions],
   ['Windows Settings Challenge', 'Set up five Windows 10 workstations using the simulated Settings app. Each task has three settings worth one mark each. Changes stay inside the game.'],
-  ['Device Manager Lab', 'Inspect five device reports. Select the affected device, choose the correct repair, identify the expected status and choose a functional test. All changes are simulated.'],
+  ['Disk Management Simulator', 'Complete five independent tasks on virtual 500 GB disks. Select a partition, preview an action and apply it. Each task is worth four marks.'],
   [
     'Virtual PC Assembly',
     'Fit compatible parts to the open case with power off. Inspect the machine and start it to check POST.',

@@ -20,11 +20,13 @@ test('qualification boundaries and shared ranks', () => {
 })
 test('seed is idempotent and all 30 challenges distinguish empty and correct work', async () => {
   await db.Game.updateOne({ _id: "h7" }, { $set: { name: "PC Maintenance Lab" } })
+  await db.Game.updateOne({ _id: 'h9' }, { $set: { name: 'Device Manager Lab' } })
   await db.Game.updateOne({ _id: "h8" }, { $set: { name: "Control Panel Challenge" } })
   await db.Level.updateOne({ _id: 'h2' }, { $set: { minutes: 27 } })
   await seed(true)
   assert.equal((await db.Level.findById('h2')).minutes, 27)
   assert.equal((await db.Game.findById("h7")).name, "Windows Shortcut Challenge")
+  assert.equal((await db.Game.findById('h9')).name, 'Disk Management Simulator')
   assert.equal((await db.Game.findById("h8")).name, "Windows Settings Challenge")
   assert.equal(await db.Game.countDocuments(), 30)
   for (const category of ['networking', 'hardware']) {

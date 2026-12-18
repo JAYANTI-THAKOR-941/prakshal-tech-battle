@@ -20,7 +20,7 @@ Each row is one official game per track. Marks are listed in parentheses. The in
 | 2 | n6 RJ45 Cable Puzzle (20), wire both ends and test | h6 Motherboard Puzzle (20), position 11 labels |
 | 2 | n7 OSI Layer Puzzle (20), stack layers and assign protocols | h7 Windows Shortcut Challenge (15), match 15 tasks to shortcut cards |
 | 2 | n8 Network Crossword (20), solve ten clues | h8 Windows Settings Challenge (15), configure display, sound, power, mouse and personalization |
-| 2 | n9 IP Address Challenge (20), classify dotted addresses | h9 Device Manager Lab (20), diagnose and verify repairs |
+| 2 | n9 IP Address Challenge (20), classify dotted addresses | h9 Disk Management Simulator (20), configure five virtual disks |
 | 2 | n10 Network Classification (20), sort scopes and media | h10 Virtual PC Assembly (30), populate case, inspect and boot |
 | 3 | n11 IP Configuration Simulator (20), configure a client | h11 BIOS Simulator (15), inspect hardware and edit boot order |
 | 3 | n12 Network Command Challenge (15), simulated console | h12 Fault Finder (20), inspect evidence and diagnose |

@@ -83,6 +83,19 @@ export function lab(v, s) {
 }
 export function check({ view: v, key }, s = {}) {
   const id = v.id
+  if (v.activity === 'disk-management') {
+    return Object.entries(key).flatMap(([i, expected]) => {
+      const log = list(s[i])
+      let valid = log.length <= expected.length
+      return expected.flatMap((step, j) => {
+        const command = log[j]
+        valid = valid && !!command && Object.keys(command).length === Object.keys(step).length &&
+          Object.entries(step).every(([field, value]) => command[field] === value)
+        // Equal weight per exercise, with credit for a correct first operation.
+        return Array(4 / expected.length).fill(valid)
+      })
+    })
+  }
   if (v.activity === 'osi') return Object.entries(key).map(([i, answer]) => s[i] === answer)
   if (v.activity === 'crossword')
     return v.words.map(({ cells }, i) => cells.every((cell, j) => s[cell] === key[i][j]))

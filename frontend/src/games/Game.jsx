@@ -5,6 +5,7 @@ import './shared/games.css'
 const LevelOne = lazy(() => import('./networking/LevelOne'))
 const Network = lazy(() => import('./networking/Network'))
 const Shortcuts = lazy(() => import('./hardware/level2/Shortcuts'))
+const DiskLab = lazy(() => import('./hardware/level2/DiskLab'))
 const WindowsSettings = lazy(() => import('./hardware/level2/WindowsSettings'))
 const ServiceLab = lazy(() => import('./hardware/level2/ServiceLab'))
 const Hardware = lazy(() => import('./hardware/Hardware'))
@@ -15,6 +16,7 @@ const shared = {
 }
 
 function componentFor(v) {
+  if (v.activity === 'disk-management') return DiskLab
   if (v.activity === 'windows-settings') return WindowsSettings
   if (v.activity === 'windows-shortcuts') return Shortcuts
   // Old saved attempts can share the same game ID with a newer activity.

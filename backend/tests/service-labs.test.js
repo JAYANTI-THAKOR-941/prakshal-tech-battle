@@ -4,7 +4,7 @@ import { serviceLab } from '../src/engine/validation/service-labs.js'
 import { grade } from '../src/engine/scoring/index.js'
 import { syllabus } from '../src/seeds/curriculum.js'
 const shuffle = (a) => [...a].reverse()
-for (const [n, id, activity, marks] of [[22, 'h8', 'windows-settings', 15], [23, 'h9', 'device-manager', 20]]) {
+for (const [n, id, activity, marks] of [[22, 'h8', 'windows-settings', 15]]) {
   test(id + ' generates a complete, private and gradable service lab', () => {
     const [name, instructions] = syllabus[n]
     const challenge = serviceLab({ id, name, instructions }, shuffle)
