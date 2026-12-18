@@ -315,43 +315,31 @@ export async function generate(game, scenarios = loadScenarios) {
       view.brief = prefix + '0/24 • Gateway .1 • Printer .50 • PCs .10 through .99 except .50'
       break
     case 'h10': {
-      const ram = pick(['DDR4', 'DDR5'])
-      view.brief = (ram === 'DDR4' ? 'AM4' : 'AM5') + ' • ' + ram + ' • ATX • 650 W minimum'
-      view.slots = [
-        'Board',
-        'Processor',
-        'Thermal layer',
-        'Cooling',
-        'Memory',
-        'System drive',
-        'Storage bay',
-        'Power supply',
-        'Expansion',
-        'Main power',
-        'Data',
-        'Airflow',
+      // The case, board and standoffs are preinstalled. Wiring the CPU and fan is automatic.
+      const steps = [
+        ['Processor', 'Which processor fits this AM4 socket and provides graphics without a separate GPU?',
+          'Match the socket label. Integrated graphics let the monitor use the motherboard video output.',
+          'AM4 CPU with graphics', 'AM5 CPU with graphics', 'LGA1700 CPU with graphics'],
+        ['Cooling', 'What should you fit over the processor to carry heat away?',
+          'Look for a heatsink and fan that mount directly on this socket.',
+          'AM4 cooler with thermal paste', 'Front case fan', 'RAM heat spreader'],
+        ['Memory', 'This board accepts DDR4 desktop memory. Which single 8 GB stick fits slot A2?',
+          'Desktop sticks are full-size DIMMs. A laptop SO-DIMM is shorter.',
+          '8 GB DDR4 DIMM', '8 GB DDR4 SO-DIMM', '8 GB DDR5 DIMM'],
+        ['Storage', 'Which 500 GB drive slides directly into the M.2 slot without a data cable?',
+          'The drive lies flat on the board and is secured with a small screw.',
+          '500 GB M.2 NVMe SSD', '500 GB SATA 2.5-inch SSD', '500 GB USB drive'],
+        ['Power supply', 'This case takes an ATX power supply. The build requires at least 400 W. Which unit meets both requirements?',
+          'Check the size standard first, then compare the wattage.',
+          '450 W ATX PSU', '300 W ATX PSU', 'Laptop power adapter'],
+        ['Main power', 'Which cable plugs into the long main power socket beside the RAM?',
+          'Count the pins in two rows of twelve. CPU power is connected automatically.',
+          '24-pin ATX cable', '8-pin CPU cable', 'SATA power cable'],
       ]
-      const correct = [
-        'ATX board',
-        ram === 'DDR4' ? 'AM4 CPU' : 'AM5 CPU',
-        'Thermal paste',
-        'CPU cooler',
-        ram,
-        'M.2 SSD',
-        'HDD',
-        '750 W SMPS',
-        'GPU',
-        'Power harness',
-        'SATA lead',
-        'Case fans',
-      ]
-      view.inventory = shuffle([
-        ...correct,
-        ram === 'DDR4' ? 'DDR5' : 'DDR4',
-        ram === 'DDR4' ? 'AM5 CPU' : 'AM4 CPU',
-        '400 W SMPS',
-      ])
-      key = { ...correct, inspect: true, boot: true }
+      view.build = steps.map(([title, question, hint, ...options]) => ({
+        title, question, hint, options: shuffle(options),
+      }))
+      key = { ...steps.map(row => row[3]), inspect: true, boot: true }
       break
     }
     case 'h11': {

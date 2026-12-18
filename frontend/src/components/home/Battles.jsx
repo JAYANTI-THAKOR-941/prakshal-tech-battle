@@ -17,7 +17,7 @@ export function Preview({ id, close }) {
           <Loading />
         ) : (
           <Suspense fallback={<Loading />}>
-            <Game key={resetCount} {...{ v, s, set, preview: true }} />
+            <Game key={resetCount} {...{ v, s, set, preview: true }} test={v.build ? state => http.post('/previews/h10/inspect', state) : undefined} />
           </Suspense>
         ))}
       <div className="row spread mt-5">

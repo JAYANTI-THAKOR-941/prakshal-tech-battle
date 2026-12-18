@@ -118,6 +118,12 @@ export function check({ view: v, key }, s = {}) {
   }
   if (id === 'h10') {
     const order = list(s.order)
+    if (v.build) {
+      const parts = v.build.map((_, i) => order[i] === i && unique(order, i) && s[i] === key[i])
+      const inspected = parts.every(Boolean) && s.inspect === true
+      return [...parts.flatMap(ok => Array(4).fill(ok)), ...Array(3).fill(inspected),
+        ...Array(3).fill(inspected && s.boot === true)]
+    }
     const before = (a, b) => order.includes(a) && order.indexOf(a) < order.indexOf(b)
     const deps = [[], [], [1], [2], [], [], [0], [], [0], [0, 7, 8], [0, 6], [0]]
     const ok = deps.map(

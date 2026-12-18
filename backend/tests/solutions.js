@@ -17,7 +17,7 @@ export function solve({ view: v, key }) {
         test: true,
       }
     case 'h10':
-      return { ...key, order: Array.from({ length: 12 }, (_, i) => i) }
+      return { ...key, order: Array.from({ length: v.build?.length ?? 12 }, (_, i) => i) }
     default:
       return { ...key }
   }

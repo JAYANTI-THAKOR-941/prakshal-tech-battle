@@ -180,6 +180,15 @@ function validWorkspace(value, depth = 0) {
 const stateSchema = z
   .record(z.string(), z.unknown())
   .refine((x) => validWorkspace(x) && JSON.stringify(x).length < 32000, 'Invalid workspace')
+// The public demo checks component choices without creating a competition attempt.
+router.post('/previews/h10/inspect', async (req, res) => {
+  const state = stateSchema.parse(req.body)
+  const game = await db.Game.findOne({ _id: 'h10', enabled: true })
+  ensure(game, 'Preview unavailable', 404)
+  const challenge = await generate(game)
+  const result = check(challenge, state)
+  res.json({ review: challenge.view.build.map((_, i) => result[i * 4]) })
+})
 router.post(['/games/:id/:action', '/levels/:id/submit'], ...student, async (req, res) => {
   const { id, action } = req.params
   const early = !action
@@ -234,6 +243,9 @@ router.post(['/games/:id/:action', '/levels/:id/submit'], ...student, async (req
     return res.json({
       tickets,
       ok: result.every(Boolean),
+      ...(id === 'h10' && view.build && b.state.inspect === true && {
+        review: view.build.map((_, i) => result[i * 4]),
+      }),
       ...(id === 'n6' && { leds: result.slice(0, 16) }),
     })
   }

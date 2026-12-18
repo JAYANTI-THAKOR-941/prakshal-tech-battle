@@ -178,6 +178,8 @@ function Play({ initial, done, offset }) {
   }, [])
   async function submit() {
     if (locked.current) return
+    if (!practice && remaining && v.build && !state.current.boot &&
+      !window.confirm('Your PC has not started yet. Submit this build anyway?')) return
     const quiz = (v.id === 'h5' || v.id === 'n5') && v.fields
     if (!practice && (quiz || v.lab || v.activity) && remaining) {
       const blanks = v.activity === 'disk-management'
