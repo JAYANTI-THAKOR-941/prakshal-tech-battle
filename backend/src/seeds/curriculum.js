@@ -37,8 +37,8 @@ export const syllabus = [
     'Drag or tap the seven layers into position, then match three protocols to their layers. Each correct placement earns 2 marks.',
   ],
   [
-    'Network Crossword',
-    'Select a clue and type the answer. Across and Down share letters. Each correct word earns 2 marks. Hints are free.',
+    'Protocol & Port Master',
+    'Complete ten network service tickets. Select the protocol and its default destination port. Each correct selection earns one mark.',
   ],
   [
     'IP Address Challenge',

@@ -98,6 +98,7 @@ export function check({ view: v, key }, s = {}) {
       })
     })
   }
+  if (v.activity === 'protocol-ports') return Object.entries(key).map(([i, answer]) => s[i] === answer)
   if (v.activity === 'osi') return Object.entries(key).map(([i, answer]) => s[i] === answer)
   if (v.activity === 'crossword')
     return v.words.map(({ cells }, i) => cells.every((cell, j) => s[cell] === key[i][j]))

@@ -3,11 +3,13 @@ import { Fields } from '../shared/Activities'
 import { RJ45, Devices } from './level2/Wiring'
 import Console from './level3/Console'
 import Lab from './level3/Lab'
+const ProtocolPorts = lazy(() => import('./level2/ProtocolPorts'))
 const Missions = lazy(() => import('./level2/Missions'))
 const Topology = lazy(() => import('./level2/Topology'))
 export default function Network(props) {
   const { v, s, set } = props
   const [applied, apply] = useState(false)
+  if (v.activity === 'protocol-ports') return <ProtocolPorts {...props} />
   if (v.activity) return <Missions {...props} />
   const Component = { n6: RJ45, n7: Topology, n8: Devices, n12: Console, n15: Lab }[v.id]
   if (Component) return <Component {...props} />

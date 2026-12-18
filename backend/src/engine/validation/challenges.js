@@ -179,8 +179,35 @@ export async function generate(game, scenarios = loadScenarios) {
       break
     }
     case 'n7':
-    case 'n8':
       return puzzle(view, shuffle)
+    case 'n8': {
+      view.activity = 'protocol-ports'
+      const bank = [
+        ['Browser','Web server','Open a standard unencrypted website','HTTP','80'],
+        ['Browser','Web server','Open a website using TLS encryption','HTTPS','443'],
+        ['Terminal','Remote server','Securely administer a remote Linux server','SSH','22'],
+        ['Terminal','Legacy server','Use an unencrypted remote terminal','Telnet','23'],
+        ['Mail client','Mail relay','Relay outgoing email between mail servers','SMTP','25'],
+        ['Workstation','DNS server','Resolve a domain name to an IP address','DNS','53'],
+        ['Workstation','DHCP server','Request an IPv4 lease; choose the server port','DHCP','67'],
+        ['File client','FTP server','Establish a traditional FTP control connection','FTP','21'],
+        ['Mail client','Mail server','Retrieve mail using traditional POP3','POP3','110'],
+        ['Mail client','Mail server','Synchronize mail using traditional IMAP','IMAP','143'],
+        ['Workstation','Time server','Synchronize the system clock','NTP','123'],
+        ['Admin PC','Network device','Poll a device using SNMP; choose the agent port','SNMP','161'],
+        ['Workstation','File server','Access a Windows SMB file share','SMB','445'],
+        ['Admin PC','Windows PC','Open a Windows Remote Desktop session','RDP','3389'],
+      ]
+      view.cases = take(bank, 10).map(([client, server, task, protocol, port], i) => {
+        key[i * 2] = protocol
+        key[i * 2 + 1] = port
+        return { client, server, task,
+          protocols: shuffle([protocol, ...take(bank.filter(r => r[3] !== protocol), 3).map(r => r[3])]),
+          ports: shuffle([port, ...take(bank.filter(r => r[4] !== port), 3).map(r => r[4])]) }
+      })
+      view.count = 20
+      break
+    }
     case 'n9': {
       view.syntax = pick([true, false])
       const n = randomInt(2, 180)

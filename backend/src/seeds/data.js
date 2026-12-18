@@ -67,6 +67,8 @@ export async function seed(test = false) {
           { $set: { name: syllabus[i + 6][0], instructions: syllabus[i + 6][1] } },
         ),
       ))
+      await db.Game.updateOne({ _id: 'n8', name: 'Network Crossword' },
+        { $set: { name: syllabus[7][0], instructions: syllabus[7][1] } })
       // Restore only the five renamed defaults without touching customized names.
       const oldNames = ['Device Desk', 'Cable & Link Lab', 'Patch the Switch', 'IPv4 Setup', 'Network Check']
       await Promise.all(oldNames.map((name, i) =>
