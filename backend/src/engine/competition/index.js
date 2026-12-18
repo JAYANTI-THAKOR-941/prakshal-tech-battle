@@ -1,6 +1,7 @@
 import { recordResult } from './result.js'
 import { canEnter } from './merit.js'
 import { Practice, Enrollment, activeEvent, Competition, Level, Game, Leaderboard } from '../../models/index.js'
+import { shortcutView } from '../validation/shortcuts.js'
 import { generate } from '../validation/challenges.js'
 import { grade, ranked, qualify } from '../scoring/index.js'
 import { ensure } from '../../utils/http.js'
@@ -18,8 +19,10 @@ export const visible = (a) => {
   const obj = a.toObject()
   for (const l of obj.progress.levels)
     for (const g of l.games) {
-      if (g.status === 'playing') g.challenge = g.assignedChallenge.view
-      else delete g.savedState
+      if (g.status === 'playing') {
+        const { view, key } = g.assignedChallenge
+        g.challenge = view.activity === 'windows-shortcuts' ? shortcutView(view, key) : view
+      } else delete g.savedState
       delete g.assignedChallenge
       delete g.submittedAnswers
     }

@@ -1,4 +1,4 @@
-// Keep combinations on the server. The keyboard serializes modifiers before the action key.
+// Only the server knows which task goes with each card.
 const tasks = [
   ['Open Task Manager', 'A program has stopped responding. Open Task Manager directly to inspect it.', 'Ctrl+Shift+Esc'],
   ['Open File Explorer', 'Find a driver installer saved in the Downloads folder.', 'Win+E'],
@@ -17,11 +17,25 @@ const tasks = [
   ['Choose a projection mode', 'A projector is connected. Open the panel with Duplicate and Extend options.', 'Win+P'],
 ]
 
+export const shortcutInstructions = 'Match each task to a shortcut. Use every card once per round. Select a matched task to change or swap its card.'
+
+// Older saved attempts have prompts and a key but no cards. Keep their prompt order.
+export function shortcutView(view, key, mix = cards => cards.sort()) {
+  if (view.rounds) return view
+  const rounds = []
+  for (let start = 0; start < view.count; start += 5) {
+    const cards = view.prompts.slice(start, start + 5).map((_, i) => key[start + i])
+    rounds.push(mix(cards))
+  }
+  return { ...view, instructions: shortcutInstructions, rounds }
+}
+
 export function shortcutChallenge(view, shuffle) {
   const key = {}
   const prompts = shuffle(tasks).map(([title, brief, answer], index) => {
     key[index] = answer
     return { title, brief }
   })
-  return { view: { ...view, activity: 'windows-shortcuts', prompts, count: prompts.length }, key }
+  const challenge = { ...view, activity: 'windows-shortcuts', prompts, count: prompts.length }
+  return { view: shortcutView(challenge, key, shuffle), key }
 }

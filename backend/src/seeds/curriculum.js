@@ -1,3 +1,5 @@
+import { shortcutInstructions } from '../engine/validation/shortcuts.js'
+
 export const tracks = [
   [
     'networking',
@@ -84,7 +86,7 @@ export const syllabus = [
     'Motherboard Puzzle',
     'Inspect the mainboard. Move each label to a numbered hotspot or select the label and its target.',
   ],
-  ['Windows Shortcut Challenge', 'Use the on-screen keyboard to build 15 Windows shortcuts. Tap a key again to remove it. Each correct combination earns one mark.'],
+  ['Windows Shortcut Challenge', shortcutInstructions],
   ['Control Panel Challenge', 'Complete five virtual Windows 10 work orders. Open the correct Control Panel category, choose the correct applet, select the requested setting and click Apply. Each task earns three marks.'],
   ['Device Manager Lab', 'Inspect five device reports. Select the affected device, choose the correct repair, identify the expected status and choose a functional test. All changes are simulated.'],
   [

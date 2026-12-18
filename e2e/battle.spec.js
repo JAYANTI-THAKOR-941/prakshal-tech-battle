@@ -219,8 +219,9 @@ async function play(p, v, s) {
       break
     case 'h7':
       for (let i = 0; i < v.count; i++) {
-        for (const key of s[i].split('+').reverse()) await button(key)
-        if (i < v.count - 1) await button('Next')
+        if (i && i % 5 === 0) await button('Next round')
+        await click('.sc-tasks button', i % 5)
+        await button(s[i])
       }
       await expect(stage.locator('.sc-count')).toContainText('15/15')
       break

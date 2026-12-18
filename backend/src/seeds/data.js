@@ -86,7 +86,10 @@ export async function seed(test = false) {
         }),
       ))
       await db.Game.updateOne(
-        { _id: 'h7', name: 'PC Maintenance Lab' },
+        { _id: 'h7', $or: [
+          { name: 'PC Maintenance Lab' },
+          { name: 'Windows Shortcut Challenge', instructions: 'Use the on-screen keyboard to build 15 Windows shortcuts. Tap a key again to remove it. Each correct combination earns one mark.' },
+        ] },
         { $set: { name: syllabus[21][0], instructions: syllabus[21][1] } },
       )
       await db.Game.updateOne(

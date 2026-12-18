@@ -1,4 +1,3 @@
-import { complete as shortcutComplete } from '../../games/hardware/level2/shortcutKeys'
 import { useCallback, useRef, useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -182,7 +181,7 @@ function Play({ initial, done, offset }) {
     const quiz = (v.id === 'h5' || v.id === 'n5') && v.fields
     if (!practice && (quiz || v.lab || v.activity) && remaining) {
       const blanks = v.activity === 'windows-shortcuts'
-        ? v.prompts.filter((_, i) => !shortcutComplete(state.current[i])).length
+        ? v.prompts.filter((_, i) => !v.rounds[Math.floor(i / 5)].includes(state.current[i])).length
         : v.activity === 'crossword'
         ? v.words.filter((word) => word.cells.some((cell) => !state.current[cell])).length
         : Array.from({ length: quiz ? quiz.length : v.count }, (_, i) => state.current[i])
