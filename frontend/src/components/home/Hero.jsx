@@ -10,9 +10,11 @@ export function Art() {
   const [orbit, setOrbit] = useState(false)
   const render = (
     <img
-      src="/images/branding/battle.webp"
+      src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1400&q=85"
       fetchPriority="high"
-      alt="Golden trophy on a motherboard with a gaming PC, router, switch and Ethernet cable"
+      style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:24}}
+      onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src="/images/branding/battle.webp"}}
+      alt="Real data center server racks and network infrastructure"
     />
   )
   function move(e) {
