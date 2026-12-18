@@ -48,26 +48,11 @@ export const syllabus = [
     'Network Classification',
     'Sort the illustrated sites by geographic scope, then classify the separate wireless connection.',
   ],
-  [
-    'IP Configuration Simulator',
-    'Configure this workstation on the requested subnet. Use an available host address and the specified DNS servers.',
-  ],
-  [
-    'Network Command Challenge',
-    'Use the simulated console to complete the ticket. Enter help to see supported commands.',
-  ],
-  [
-    'Network Troubleshooting',
-    'Inspect the virtual network. Use the evidence to identify the fault and apply a repair.',
-  ],
-  [
-    'Wi-Fi Setup Simulator',
-    'Configure the wireless router to the client specification. Apply your changes and join the test device.',
-  ],
-  [
-    'Build a Computer Lab',
-    'Wire six PCs, the gateway and the printer to the switch. Assign unique host addresses, then run a connectivity test.',
-  ],
+  ["Network Infrastructure Builder","Complete five LAN wiring and device configuration objectives."],
+  ["Subnetting Master","Calculate subnet mask, host count and address boundaries."],
+  ["Router Configuration Challenge","Choose the correct Cisco IOS commands in configuration order."],
+  ["DHCP Server Simulator","Configure the virtual DHCP address pool and gateway."],
+  ["IP Address Master","Identify valid IPv4 addresses, address types and host boundaries."],
   [
     'Picture Puzzle',
     'Locate each requested part among the components. Select a picture to add a label.',

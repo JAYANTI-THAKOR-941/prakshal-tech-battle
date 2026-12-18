@@ -84,6 +84,7 @@ export function lab(v, s) {
 }
 export function check({ view: v, key }, s = {}) {
   if (v.activity === 'it-support') return checkSupport({view:v,key},s)
+  if (v.activity === 'network-final') return Object.entries(key).map(([i, answer]) => s[i] === answer)
   const id = v.id
   if (v.activity === 'disk-management') {
     return Object.entries(key).flatMap(([i, expected]) => {

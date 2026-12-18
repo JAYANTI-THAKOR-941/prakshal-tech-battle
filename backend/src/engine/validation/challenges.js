@@ -1,3 +1,4 @@
+import { networkFinal } from './network-final.js'
 import { supportChallenge } from './support.js'
 import { shortcutChallenge } from './shortcuts.js'
 import { serviceLab } from './service-labs.js'
@@ -65,6 +66,7 @@ export async function generate(game, scenarios = loadScenarios) {
     image: game.image,
     variation: pick(game.variations) || '',
   }
+  if (['n11','n12','n13','n14','n15'].includes(id)) return networkFinal(view, shuffle)
   if (['h11','h12','h13','h14','h15'].includes(id)) return supportChallenge(view, pick)
   if (id === 'h7') return shortcutChallenge(view, shuffle)
   if (['h8', 'h9'].includes(id)) return serviceLab(view, shuffle)

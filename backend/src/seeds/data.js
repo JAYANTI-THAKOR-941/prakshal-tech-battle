@@ -50,12 +50,17 @@ export async function seed(test = false) {
         levelId: _id[0] + Math.ceil((i + 1) / 5),
         order: i + 1,
         marks: (t
-          ? [20, 20, 20, 20, 20, 20, 15, 15, 20, 30, 20, 15, 15, 20, 30]
+          ? [20, 20, 20, 20, 20, 20, 15, 15, 20, 30, 20, 20, 20, 20, 20]
           : [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 15, 20, 15, 30])[i],
         variations: [],
       })),
     )
     if (_id === 'networking') {
+      const retired = ['IP Configuration Simulator','Network Command Challenge','Network Troubleshooting','Wi-Fi Setup Simulator','Build a Computer Lab']
+      await Promise.all(retired.map((name,i) => db.Game.updateOne(
+        {_id:'n'+(11+i), name},
+        {$set:{name:syllabus[10+i][0],instructions:syllabus[10+i][1],marks:20}}
+      )))
       await db.Game.updateOne(
         { _id: 'n5', instructions: 'Solve the short hardware and networking questions before the level clock expires.' },
         { $set: { instructions: syllabus[4][1] } },

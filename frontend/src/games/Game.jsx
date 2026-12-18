@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Loading } from '../components/common/UI'
 import { Identify, Patch, Sort, Tickets, Rapid } from './shared/Activities'
 import './shared/games.css'
+const NetworkFinal = lazy(() => import('./networking/level3/NetworkFinal'))
 const LevelOne = lazy(() => import('./networking/LevelOne'))
 const Network = lazy(() => import('./networking/Network'))
 const Shortcuts = lazy(() => import('./hardware/level2/Shortcuts'))
@@ -20,6 +21,7 @@ const shared = {
 }
 
 function componentFor(v) {
+  if (v.activity === 'network-final') return NetworkFinal
   if (v.activity === 'it-support') return Support
   if (v.rig === 'pc-shop') return PCShop
   if (v.rig === 'intel-ddr5') return IntelPC
