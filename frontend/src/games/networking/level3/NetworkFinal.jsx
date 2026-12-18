@@ -1,3 +1,4 @@
+import AddressLab from './AddressLab'
 import DhcpLab from './DhcpLab'
 import RouterLab from './RouterLab'
 import SubnetLab from './SubnetLab'
@@ -9,6 +10,7 @@ export default function NetworkFinal({v,s,set}) {
  if(v.id==='n12') return <SubnetLab v={v} s={s} set={set}/>
  if(v.id==='n13') return <RouterLab v={v} s={s} set={set}/>
  if(v.id==='n14') return <DhcpLab v={v} s={s} set={set}/>
+ if(v.id==='n15') return <AddressLab v={v} s={s} set={set}/>
  const icons = {n11:Network,n12:Calculator,n13:Terminal,n14:Server,n15:Monitor}
  const Icon = icons[v.id] || Network
  const filled = v.fields.filter((_,i)=>s[i]).length
