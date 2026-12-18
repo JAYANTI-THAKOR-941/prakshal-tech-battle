@@ -1,3 +1,4 @@
+import { shortcutChallenge } from './shortcuts.js'
 import { serviceLab } from './service-labs.js'
 import { drawCCNA } from '../../seeds/ccna.js'
 import { puzzle } from './puzzles.js'
@@ -73,7 +74,8 @@ export async function generate(game, scenarios = loadScenarios) {
     image: game.image,
     variation: pick(game.variations) || '',
   }
-  if (['h7', 'h8', 'h9'].includes(id)) return serviceLab(view, shuffle)
+  if (id === 'h7') return shortcutChallenge(view, shuffle)
+  if (['h8', 'h9'].includes(id)) return serviceLab(view, shuffle)
   let key = {}
   function pairs(rows, limit = rows.length) {
     const selected = take(rows, limit)

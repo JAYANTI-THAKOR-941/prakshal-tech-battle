@@ -218,6 +218,12 @@ async function play(p, v, s) {
       }
       break
     case 'h7':
+      for (let i = 0; i < v.count; i++) {
+        for (const key of s[i].split('+').reverse()) await button(key)
+        if (i < v.count - 1) await button('Next')
+      }
+      await expect(stage.locator('.sc-count')).toContainText('15/15')
+      break
     case 'h8':
     case 'h9':
       for (const [i, task] of v.cases.entries()) {

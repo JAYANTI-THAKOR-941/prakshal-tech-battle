@@ -84,7 +84,7 @@ export const syllabus = [
     'Motherboard Puzzle',
     'Inspect the mainboard. Move each label to a numbered hotspot or select the label and its target.',
   ],
-  ['PC Maintenance Lab', 'Arrange the five service steps in the correct order for each work order. Tap a step to put it on the checklist; tap a placed step to remove it.'],
+  ['Windows Shortcut Challenge', 'Use the on-screen keyboard to build 15 Windows shortcuts. Tap a key again to remove it. Each correct combination earns one mark.'],
   ['Control Panel Challenge', 'Complete five virtual Windows 10 work orders. Open the correct Control Panel category, choose the correct applet, select the requested setting and click Apply. Each task earns three marks.'],
   ['Device Manager Lab', 'Inspect five device reports. Select the affected device, choose the correct repair, identify the expected status and choose a functional test. All changes are simulated.'],
   [

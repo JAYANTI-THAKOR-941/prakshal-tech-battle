@@ -1,40 +1,5 @@
 // These virtual service tasks use server-only answers. The client gets shuffled
 // choices and visible work orders, never the answer key.
-const maintenance = [
-  {
-    title: 'Dusty desktop service',
-    brief: 'The desktop is shut down but still connected to mains power. The customer wants a safe internal dust-cleaning service, not a component replacement.',
-    steps: [
-      'Unplug mains power and disconnect peripherals',
-      'Prepare an ESD-safe work area and open the case',
-      'Hold fan blades still and remove dust with dry air',
-      'Inspect connectors, refit the case and reconnect cables',
-      'Start the system and check fan operation',
-    ],
-  },
-  {
-    title: 'CPU cooler service',
-    brief: 'The desktop is overheating. Inspection found old thermal paste under the CPU cooler. The PC is still running; plan the complete cooler service.',
-    steps: [
-      'Shut down, unplug power and use ESD precautions',
-      'Disconnect the fan lead and remove the cooler',
-      'Clean old paste from the CPU and cooler contact surfaces',
-      'Apply fresh paste, mount the cooler and reconnect the fan',
-      'Close the case, boot and monitor CPU temperature',
-    ],
-  },
-  {
-    title: 'Replace a noisy case fan',
-    brief: 'A confirmed noisy rear exhaust fan needs replacement with a suitable spare. The PC is currently running. Keep the airflow direction correct.',
-    steps: [
-      'Shut down, unplug power and use ESD precautions',
-      'Open the case, unplug the old fan lead and unscrew the fan',
-      'Mount the new fan as a rear exhaust',
-      'Connect the new fan to its header and close the case',
-      'Reconnect power, boot and verify airflow and noise',
-    ],
-  },
-]
 // A shared, simulated category view, not the live Windows settings UI.
 const panel = [
   ['System and Security', [
@@ -146,14 +111,7 @@ const drivers = [
 export function serviceLab(view, shuffle) {
   const key = {}
   const id = view.id
-  if (id === 'h7') {
-    view.activity = 'maintenance'
-    view.cases = shuffle(maintenance).map(({ title, brief, steps }, i) => {
-      const offset = i * 5
-      steps.forEach((step, j) => { key[offset + j] = step })
-      return { title, brief, offset, choices: shuffle(steps), length: steps.length }
-    })
-  } else if (id === 'h8') {
+  if (id === 'h8') {
     view.activity = 'control-panel'
     view.panel = panel
     view.cases = shuffle(panelJobs).map(([title, brief, category, applet, action], i) => {
