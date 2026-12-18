@@ -1,3 +1,4 @@
+import { recordResult } from './result.js'
 import { canEnter } from './merit.js'
 import { Practice, Enrollment, activeEvent, Competition, Level, Game, Leaderboard } from '../../models/index.js'
 import { generate } from '../validation/challenges.js'
@@ -170,18 +171,7 @@ export function finish(a, timeout = false, early = false) {
   const passed = qualify(l.score, l.pass)
   l.status = practice ? 'completed' : passed ? 'qualified' : 'failed'
   a.status = practice ? 'practice-complete' : passed ? (l.number === 3 ? 'winner' : 'qualified') : 'eliminated'
-  if (a.status !== 'qualified') {
-    a.completedAt = at
-    a.result = {
-      ...Object.fromEntries(a.progress.levels.map((t) => ['level' + t.number + 'Score', t.score])),
-      totalScore: a.progress.totalScore,
-      totalTime: a.progress.totalTime,
-      qualificationStatus: a.status,
-      isWinner: a.status === 'winner',
-      isPublished: false,
-      completedAt: at,
-    }
-  }
+  if (a.status !== 'qualified') recordResult(a, at)
 }
 export async function expire(a) {
   if (a?.status === 'playing' && a.constructor.modelName !== 'Practice' && a.deadline != null && a.deadline <= new Date()) {

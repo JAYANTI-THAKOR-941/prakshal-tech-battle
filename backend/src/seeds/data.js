@@ -90,8 +90,6 @@ export async function seed(test = false) {
         { $set: { name: syllabus[22][0], instructions: syllabus[22][1] } },
       )
     }
-    // Apply the requested timing to existing seeded levels as well as new databases.
-    await Promise.all([40, 30, 15].map((minutes, i) => db.Level.updateOne({ _id: _id[0] + (i + 1) }, { $set: { minutes } })))
     const bank = t ? hardware : networking
     await insert(
       db.Question,

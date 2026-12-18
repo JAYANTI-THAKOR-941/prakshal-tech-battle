@@ -2,7 +2,7 @@ import { serviceLab } from './service-labs.js'
 import { drawCCNA } from '../../seeds/ccna.js'
 import { puzzle } from './puzzles.js'
 import { randomInt } from 'node:crypto'
-import { Scenario } from '../../models/index.js'
+import { hardwareQuiz } from '../../seeds/hardware-quiz.js'
 import { hardware, networking } from '../../seeds/curriculum.js'
 export function shuffle(a) {
   const out = [...a]
@@ -15,7 +15,7 @@ export function shuffle(a) {
 const take = (a, n) => shuffle(a).slice(0, n)
 const pick = (a) => (a.length ? a[randomInt(a.length)] : undefined)
 const range = (n) => Array.from({ length: n }, (_, i) => i)
-export const wires = [
+const wires = [
   'White Green',
   'Green',
   'White Orange',
@@ -49,24 +49,7 @@ const parts = [
   'CPU Fan Header',
   'Front Panel Header',
 ]
-const ddr = ['DDR', 'DDR2', 'DDR3', 'DDR4', 'DDR5']
-export const modules = ddr.flatMap((gen, i) =>
-  ['DIMM', 'SO-DIMM'].map(
-    (form, j) =>
-      gen +
-      ' ' +
-      form +
-      ' • ' +
-      [
-        [184, 240, 240, 288, 288],
-        [200, 200, 204, 260, 262],
-      ][j][i] +
-      ' pins • ' +
-      [2.5, 1.8, 1.5, 1.2, 1.1][i] +
-      ' V',
-  ),
-)
-export const bootFaults = [
+const bootFaults = [
   ['Memory LED • open latch', 'Reseat RAM'],
   ['CPU LED • EPS socket empty', 'Connect EPS'],
   ['Storage LED • data lead loose', 'Connect SATA'],
@@ -76,7 +59,12 @@ export const bootFaults = [
   ['No standby LED • ATX plug loose', 'Seat ATX plug'],
   ['Drive self-test failed', 'Replace drive'],
 ]
-export async function generate(game) {
+async function loadScenarios(category) {
+  const { Scenario } = await import('../../models/index.js')
+  return Scenario.find({ category }).lean()
+}
+
+export async function generate(game, scenarios = loadScenarios) {
   const id = game._id
   const view = {
     id,
@@ -175,153 +163,10 @@ export async function generate(game) {
       const questions = drawCCNA(shuffle)
       fields(questions.map(([, ...row]) => row))
       view.days = questions.map(([day]) => day)
-      view.images = []
       break
     }
     case 'h5': {
-      fields(shuffle([
-        [
-          "What is the main function of a computer?",
-          "Process data into information",
-          "Generate electricity",
-          "Only store files",
-          "Only display pictures"
-        ],
-        [
-          "Which device is used to enter printed documents into a computer?",
-          "Scanner",
-          "Monitor",
-          "Speaker",
-          "Projector"
-        ],
-        [
-          "Which device produces hard-copy output?",
-          "Printer",
-          "Keyboard",
-          "Mouse",
-          "Microphone"
-        ],
-        [
-          "What does GIGO stand for?",
-          "Garbage In, Garbage Out",
-          "General Input, General Output",
-          "Graphics In, Graphics Out",
-          "Global Input, Global Output"
-        ],
-        [
-          "Which component executes program instructions?",
-          "CPU",
-          "SMPS",
-          "HDD",
-          "Monitor"
-        ],
-        [
-          "Which component connects the major internal PC components?",
-          "Motherboard",
-          "UPS",
-          "Keyboard",
-          "Heat sink"
-        ],
-        [
-          "Which memory loses its contents when power is removed?",
-          "RAM",
-          "SSD",
-          "HDD",
-          "Flash drive"
-        ],
-        [
-          "Which CPU unit performs arithmetic and logical operations?",
-          "ALU",
-          "SMPS",
-          "BIOS",
-          "GPU fan"
-        ],
-        [
-          "Which storage device uses flash memory without moving parts?",
-          "SSD",
-          "HDD",
-          "DVD",
-          "Floppy disk"
-        ],
-        [
-          "What is the primary function of an SMPS?",
-          "Convert AC into regulated DC",
-          "Store files",
-          "Cool the CPU",
-          "Display video"
-        ],
-        [
-          "Which component maintains the real-time clock when mains power is disconnected?",
-          "CMOS battery",
-          "RAM",
-          "Graphics card",
-          "SATA cable"
-        ],
-        [
-          "What is the purpose of thermal paste?",
-          "Improve heat transfer to the cooler",
-          "Increase storage capacity",
-          "Supply CPU power",
-          "Prevent file corruption"
-        ],
-        [
-          "Which connector commonly carries digital video and audio?",
-          "HDMI",
-          "PS/2",
-          "VGA",
-          "SATA power"
-        ],
-        [
-          "Which expansion interface commonly connects a dedicated graphics card?",
-          "PCIe",
-          "PS/2",
-          "SATA power",
-          "Audio jack"
-        ],
-        [
-          "Which memory module form factor is commonly used in laptops?",
-          "SO-DIMM",
-          "ATX",
-          "PCIe",
-          "LGA"
-        ],
-        [
-          "What does POST do during startup?",
-          "Checks essential hardware",
-          "Formats the system drive",
-          "Installs Windows",
-          "Updates applications"
-        ],
-        [
-          "Which device provides temporary backup power during an outage?",
-          "UPS",
-          "SMPS",
-          "SSD",
-          "CPU"
-        ],
-        [
-          "What should be done before reseating desktop RAM?",
-          "Shut down and disconnect power",
-          "Open a browser",
-          "Start a disk format",
-          "Increase screen brightness"
-        ],
-        [
-          "A CPU overheats because its cooler is loose. What should be checked first?",
-          "Cooler mounting and thermal contact",
-          "Monitor resolution",
-          "Keyboard layout",
-          "Printer queue"
-        ],
-        [
-          "Which Windows utility shows installed hardware and driver status?",
-          "Device Manager",
-          "Calculator",
-          "Notepad",
-          "Paint"
-        ]
-      ]))
-      view.images = []
+      fields(shuffle(hardwareQuiz))
       break
     }
     case 'n6': {
@@ -416,7 +261,7 @@ export async function generate(game) {
     case 'n13':
     case 'h12':
     case 'h14': {
-      const set = await Scenario.find({ category: id === 'n13' ? 'networking' : 'hardware' }).lean()
+      const set = await scenarios(id === 'n13' ? 'networking' : 'hardware')
       const selected = take(set, 3)
       view.tickets = selected.map(({ symptom, evidence }) => ({ symptom, evidence }))
       const cols =

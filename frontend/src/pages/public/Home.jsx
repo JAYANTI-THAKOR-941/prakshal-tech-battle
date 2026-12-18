@@ -130,6 +130,10 @@ export default function Home() {
               'Students can create an account for free with their email, mobile number and academy roll number.',
             ],
             [
+              'How do I enter Level 2 or Level 3?',
+              'Pass the previous level and check your dashboard. An admin selects students separately for each round using marks and time.',
+            ],
+            [
               'Can I switch competitions?',
               'Yes, until you start Level 1. You have one attempt in one track per event.',
             ],

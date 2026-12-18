@@ -1,3 +1,4 @@
+import { closeSelection } from '../src/engine/competition/result.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { canEnter, meritRows } from '../src/engine/competition/merit.js'
@@ -38,4 +39,20 @@ test('merit uses previous level only and shares equal ranks', () => {
   assert.ok(rows[2].started)
   assert.ok(rows[3].selected)
   assert.deepEqual(meritRows(entries, 3), [])
+})
+
+test('publishing closes merit decisions without awarding a win or changing scores', () => {
+  for (const approved of [false, true]) {
+    const row = candidate('01', 92, 2500)
+    row.progress.totalScore = 92
+    row.progress.totalTime = 2500
+    if (approved) row.approvedLevel = 2
+    closeSelection(row)
+    assert.equal(row.status, approved ? 'did-not-start' : 'not-selected')
+    assert.equal(row.result.totalScore, 92)
+    assert.equal(row.result.level1Score, 92)
+    assert.equal(row.result.isWinner, false)
+    assert.equal(meritRows([row], 2)[0].selected, approved)
+    assert.equal(canEnter(row, 2), false)
+  }
 })

@@ -1,4 +1,4 @@
-import { useRef, useState, useLayoutEffect, useEffect } from 'react'
+import { useRef, useState, useLayoutEffect } from 'react'
 import {
   DndContext,
   useDroppable,
@@ -17,7 +17,6 @@ import {
   Home,
   GraduationCap,
   Building,
-  Radio,
   Eye,
   ChevronRight,
 } from 'lucide-react'
@@ -404,7 +403,7 @@ export function Fields({ v, s, set, indices = v.fields.map((_, i) => i) }) {
   )
 }
 export function Rapid({ v, s, set, remaining, preview }) {
-  const [i, select] = useState(0)
+  const [i, select] = useState(() => Math.max(0, v.fields.findIndex((_, j) => !s[j])))
   return (
     <div className="stack">
       <div className="row spread">
@@ -416,7 +415,7 @@ export function Rapid({ v, s, set, remaining, preview }) {
       <progress value={Object.keys(s).filter((k) => /^\d+$/.test(k)).length} max={v.fields.length} aria-label="Questions answered" />
       {v.days && <small>CCNA 200-301 with AI · Log sheet day {v.days[i]}</small>}
       <h3>{v.fields[i][0]}</h3>
-      {v.images[i] && (
+      {v.images?.[i] && (
         <img className="max-h-40 object-contain" src={v.images[i]} alt="Question reference" />
       )}
       {v.fields[i][1].map((x) => (

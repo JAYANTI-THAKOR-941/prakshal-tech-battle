@@ -17,7 +17,7 @@ export function meritRows(attempts, target) {
       id: a._id, name: student.fullName, roll: student.rollNumber, batch: student.batch,
       score: previous.score, time: Math.max(0, previous.submittedAt - previous.startedAt),
       started: a.progress.levels.length >= target,
-      selected: canEnter(a, target),
+      selected: canEnter(a, target) || (a.status === 'did-not-start' && a.approvedLevel === target),
     })
   }
   rows.sort((a, b) => b.score - a.score || a.time - b.time || a.roll.localeCompare(b.roll))

@@ -19,7 +19,9 @@ test('qualification boundaries and shared ranks', () => {
   )
 })
 test('seed is idempotent and all 30 challenges distinguish empty and correct work', async () => {
+  await db.Level.updateOne({ _id: 'h2' }, { $set: { minutes: 27 } })
   await seed(true)
+  assert.equal((await db.Level.findById('h2')).minutes, 27)
   assert.equal(await db.Game.countDocuments(), 30)
   for (const category of ['networking', 'hardware']) {
     assert.ok((await db.Question.countDocuments({ category })) >= 100)

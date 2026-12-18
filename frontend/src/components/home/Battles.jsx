@@ -8,6 +8,7 @@ export const previews = ['h10', 'n6', 'n7', 'h12', 'h11', 'n11']
 export function Preview({ id, close }) {
   const [v, , error] = useData('/previews/' + id)
   const [s, set] = useState({})
+  const [resetCount, resetGame] = useState(0)
   return (
     <Modal title={v?.name || 'Practice preview'} wide close={close}>
       <p className="mb-4">{v?.instructions}</p>
@@ -16,12 +17,12 @@ export function Preview({ id, close }) {
           <Loading />
         ) : (
           <Suspense fallback={<Loading />}>
-            <Game {...{ v, s, set, preview: true }} />
+            <Game key={resetCount} {...{ v, s, set, preview: true }} />
           </Suspense>
         ))}
       <div className="row spread mt-5">
         <small>Practice only • no official marks</small>
-        <button className="btn small outline" onClick={() => set({})}>
+        <button className="btn small outline" onClick={() => { set({}); resetGame(n => n + 1) }}>
           Reset preview
         </button>
       </div>

@@ -99,7 +99,23 @@ for (const track of ['networking', 'hardware'])
   test('browser playthrough • ' + track, async ({ page: p }) => {
     const person = db.payload(track === 'hardware' ? 3 : 4)
     await register(p, person, track)
+    const admin = await p.context().browser().newPage({ baseURL: 'http://127.0.0.1:5199' })
+    await admin.goto('/admin/login')
+    await admin.locator('[name=identifier]').fill('ROOT')
+    await admin.locator('[name=password]').fill(db.payload(0).password)
+    await admin.locator('form button.btn').click()
+    await expect(admin.locator('.stats')).toBeVisible()
     for (let i = 1; i <= 15; i++) {
+      if (i === 6 || i === 11) {
+        await expect(p.locator('.focusCard button.btn')).toBeDisabled()
+        await admin.goto('/admin/merit')
+        await admin.getByLabel('Competition', { exact: true }).selectOption(track)
+        await admin.getByLabel('Grant access to').selectOption(i === 6 ? '2' : '3')
+        const row = admin.locator('tbody tr').filter({ hasText: person.rollNumber })
+        await row.getByRole('button', { name: 'Select', exact: true }).click()
+        await expect(row).toContainText('Selected')
+        await expect(p.locator('.focusCard button.btn')).toBeEnabled()
+      }
       if ((i - 1) % 5 === 0) await p.locator('.focusCard button.btn').click()
       await expect(p.locator('.stage .game')).toBeVisible()
       await expect(p.locator('.stage .skeleton')).toHaveCount(0)
@@ -121,6 +137,7 @@ for (const track of ['networking', 'hardware'])
       if (i < 15) await p.locator('.celebration .btn').click()
       else await expect(p.locator('.celebration h2')).toContainText('winner')
     }
+    await admin.close()
     await p.goto('/student/results')
     await expect(p.locator('.workspace')).toContainText('300 marks')
     for (const path of [
@@ -166,7 +183,6 @@ async function play(p, v, s) {
     case 'h3':
     case 'n3':
     case 'n4':
-    case 'h9':
     case 'h4':
     case 'n9':
     case 'n10':
@@ -177,15 +193,8 @@ async function play(p, v, s) {
       if (s.medium) await button(s.medium)
       break
     case 'h5':
-      for (const [k, i] of Object.entries(s)) {
-        await click('.memory button', Number(k))
-        await click('.memory button', i)
-        await expect(stage.locator('.memory button').nth(i)).toHaveClass(/paired/)
-        await p.waitForTimeout(820)
-      }
-      break
     case 'n5':
-      for (let i = 0; i < 5; i++) await button(s[i])
+      for (let i = 0; i < v.fields.length; i++) await button(s[i])
       break
     case 'n6':
       for (let i = 0; i < 16; i++) {
@@ -196,24 +205,30 @@ async function play(p, v, s) {
       await button('Run tester')
       break
     case 'n7':
-      for (const node of s.nodes) await button('+ ' + node.data.label)
-      for (const e of s.edges) {
-        await click('.react-flow__node', Number(e.source))
-        await click('.react-flow__node', Number(e.target))
+      for (let i = 0; i < 7; i++) {
+        await button(s[i])
+        await click('.osiBoard > div:nth-child(2) button', i)
       }
+      for (let i = 0; i < 3; i++) await select('.osiMatch select', i, s[i + 7])
       break
     case 'n8':
-      for (let i = 0; i < 5; i++) {
-        await select('select', i * 2, String(i + 1))
-        await select('select', i * 2 + 1, s[i].cable)
+      for (const word of v.words) {
+        for (const [i, id] of word.cells.entries()) await stage.locator('.cwLetters input').nth(i).fill(s[id])
+        await button('Next →')
       }
       break
+    case 'h7':
     case 'h8':
-      for (let i = 0; i < 10; i += 2) {
-        await click('.piece', i / 2)
-        const bay = stage.locator('.bay').nth(v.fields[0][1].indexOf(s[i]))
-        await bay.locator('.drop').click()
-        await bay.locator('select').selectOption({ label: s[i + 1] })
+    case 'h9':
+      for (const [i, task] of v.cases.entries()) {
+        await click(v.id === 'h8' ? '.cp-queue button' : '.service-tabs button', i)
+        if (v.id === 'h8') {
+          for (let j = 0; j < 3; j++) await button(s[task.offset + j])
+          await button('Apply')
+          await expect(stage.getByRole('status')).toContainText('Setting applied')
+        } else {
+          for (let j = 0; j < task.length; j++) await button(s[task.offset + j])
+        }
       }
       break
     case 'n11':
@@ -251,12 +266,6 @@ async function play(p, v, s) {
           await stage.locator('input').nth(j).fill(s[i][k])
       }
       await button('Test connectivity')
-      break
-    case 'h7':
-      for (let i = 0; i < 5; i++) {
-        await click('.piece', v.choices.indexOf(s[i]))
-        await click('.drop', i)
-      }
       break
     case 'h10':
       for (const i of s.order) {

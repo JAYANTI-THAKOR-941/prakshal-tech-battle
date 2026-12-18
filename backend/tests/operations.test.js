@@ -4,7 +4,7 @@ import request from 'supertest'
 import ExcelJS from 'exceljs'
 import { setup, close, client, payload, app, solve } from './support.js'
 import * as db from '../src/models/index.js'
-import { finish, game } from '../src/engine/competition/index.js'
+import { finish } from '../src/engine/competition/index.js'
 import { grade } from '../src/engine/scoring/index.js'
 import { generate } from '../src/engine/validation/challenges.js'
 before(setup)
@@ -95,7 +95,7 @@ test('capacity, session revocation, audited retry, stale work and future events'
   const { body: history } = await clients[1]('students/results')
   assert.equal(history.length, 2)
 })
-test('timer grading at exact thresholds unlocks the next stage or declares a winner', () => {
+test('timer grading at exact thresholds qualifies the student for selection or declares a winner', () => {
   for (const [i, pass] of [60, 70, 75].entries()) {
     for (const delta of [-1, 0]) {
       const l = {
@@ -124,12 +124,12 @@ test('timer grading at exact thresholds unlocks the next stage or declares a win
     }
   }
 })
-test('physical constraints, subnet and graph invariants affect grades', async () => {
+test('physical constraints, subnet and OSI assignments affect grades', async () => {
   for (const id of ['n6', 'n7', 'n11', 'n15', 'h10', 'h15']) {
     const ch = await generate(await db.Game.findById(id)),
       state = solve(ch)
     if (id === 'n6') state[0] = state[1]
-    if (id === 'n7') state.edges.push(state.edges[0])
+    if (id === 'n7') state[0] = state[1]
     if (id === 'n11') state[0] = ch.view.prefix + '255'
     if (id === 'n15') state[2].ip = state[1].ip
     if (id === 'h10') state.order.reverse()

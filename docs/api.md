@@ -10,7 +10,7 @@ Success returns the requested resource, an operation acknowledgement or a collec
 | --- | --- | --- |
 | GET | `/health`, `/site`, `/events/active` | Database health, public catalog with counts and server time, or current event |
 | GET | `/competitions`, `/competitions/:id`, `/levels/:id`, `/games/:id` | Definitions. Track IDs are hardware and networking. |
-| GET | `/previews/:id` | Practice view for h10, n6, n7, h12, h11 or n11 |
+| GET | `/previews/:id` | Practice view for n4–n8, n11, h10, h11 or h12 |
 | GET | `/leaderboard/:competitionId`, `/winners/:competitionId` | Paginated provisional or published standings. Optional event ID query `event`. |
 | GET | `/certificates/verify/:certificateId` | Minimal verified data for published certificates |
 | POST | `/contact` | name, email, message |
@@ -28,7 +28,7 @@ Success returns the requested resource, an operation acknowledgement or a collec
 | PATCH | `/students/change-password` | currentPassword and password |
 | GET | `/students/dashboard`, `/students/progress`, `/enrollments/current`, `/attempts/current` | Current event attempt or null. Includes server time, score, deadline, current challenge view and revision. |
 | POST, PATCH | `POST /competitions/:id/enroll` or `PATCH /enrollments/current` | Select a track. PATCH accepts competitionId. |
-| POST | `/levels/:id/start` | Start next eligible level from n1–n3 or h1–h3. Locks event selection on first start. |
+| POST | `/levels/:id/start` | Start next eligible level from n1–n3 or h1–h3. Locks track selection on first start. Levels 2 and 3 require separate approval for this attempt. |
 | GET | `/levels/:id/result` | Own level details |
 | POST | `/games/:id/start` | Resume the server-selected current game. Game IDs run from n1–n15 and h1–h15. |
 | POST | `/games/:id/save-progress`, `/games/:id/test`, `/games/:id/submit` | Save work, run a supported simulated check, or grade the game. |
@@ -42,6 +42,9 @@ Game writes send `{attemptId, rev, state}` using the active game's nested MongoD
 ## Administrator operations
 
 Prefix all paths here with `/api/admin` and use an authenticated admin account.
+
+- GET `/merit?track=hardware&level=2` lists qualifiers in previous-level rank order. Use hardware or networking and level 2 or 3. Optional parameters include search, filter (pending or selected) and page (30 rows per page).
+- POST `/merit/:enrollmentId` with `{"track":"hardware","level":2,"selected":true}` grants the next round. Send false to revoke before the round starts. Stale decisions return 409. Publication closes remaining selections without awarding a win.
 
 - GET `/dashboard`, `/monitoring`, `/results`, `/winners`, `/audit-logs`, `/certificates`. Monitoring, results and student filters include competition, level, status, course and batch where applicable.
 - GET `/students` or `/students/:id` for history. PATCH the detail route with editable fields, email, rollNumber and isActive. POST `/students/:id/retry` with a reason of at least five characters.

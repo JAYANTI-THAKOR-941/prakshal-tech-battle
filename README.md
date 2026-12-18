@@ -28,7 +28,7 @@ No configuration is needed to try the student experience. Without `MONGODB_URI`,
 
 1. Create a private `backend/.env`. Use the repository's blank `backend/.env.example` to identify the keys. Never put credentials in tracked files.
 2. Set `ADMIN_NAME`, `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` of at least 12 characters and at most 72 UTF-8 bytes (development accepts 8 or more characters). Use a password manager. There is no default administrator password.
-3. Run `npm run seed` and log in at `/admin/login` with that email. The seed uses insert-only defaults. It preserves accounts, existing attempts, customized records and results. It can restore deleted default content. It does not rotate existing account passwords.
+3. Run `npm run seed` and log in at `/admin/login` with that email. The seed inserts missing defaults and migrates known retired game titles. It preserves accounts, existing attempts, customized records and results. It can restore deleted default content. It does not rotate existing account passwords.
 4. Optionally set `DEMO_PASSWORD` before seeding a development database for the two accounts `DEMO1` and `DEMO2`. Leave it empty when counting only real registrations.
 
 ### Run a competition
@@ -36,16 +36,17 @@ No configuration is needed to try the student experience. Without `MONGODB_URI`,
 1. Set course and batch options, edit the two tracks and inspect level durations, pass marks and game values. Keep each level at 100 marks to retain the default scoring scheme.
 2. Configure an event in **Events**. Activate it, enable registration and choose an opening time. Event inputs use India Standard Time. A capacity of zero means unlimited starts.
 3. Direct students to **Register & Play**. Students can switch until they start Level 1. Use **Live Monitoring** for activity, time and connectivity. **Leaderboard** shows provisional scores.
-4. When students finish, close the event. Verify results and any retries. Choose **Results → Publish results** to freeze the official winner order. Under **Certificates**, generate the drafts, inspect the PDFs and publish them. Use the ZIP export for the issued set.
-5. Students get published PDFs under **Certificates**. The QR links to the public verification page. Revocation removes verification and future student downloads. Create and activate a new event for another competition.
+4. In **Merit Selection**, choose the track and Level 2. Review students who passed Level 1 and select each student to admit. Repeat for Level 3 after Level 2. Access can be revoked until the student starts. Practice accounts are separate.
+5. When students finish, close the event. Verify results and any retries. Choose **Results → Publish results** to freeze the official winner order. Under **Certificates**, generate the drafts, inspect the PDFs and publish them. Use the ZIP export for the issued set.
+6. Students get published PDFs under **Certificates**. The QR links to the public verification page. Revocation removes verification and future student downloads. Create and activate a new event for another competition.
 
 | Level | Games | Minutes | Pass | Marks |
 | --- | ---: | ---: | ---: | ---: |
-| Easy | 5 | 10 | 60 | 100 |
-| Medium | 5 | 15 | 70 | 100 |
-| Hard | 5 | 20 | 75 | 100 |
+| Easy | 5 | 40 | 60 | 100 |
+| Medium | 5 | 30 | 70 | 100 |
+| Hard | 5 | 15 | 75 | 100 |
 
-The server grades completed objectives, floors fractional game marks and sums the results. It submits the last synchronized workspace on timeout. Qualification is inclusive. Failure ends the attempt. Students who clear Level 3 win. Rankings use total score descending, then cumulative active milliseconds ascending. Exact ties share rank with competition-style gaps.
+The server grades completed objectives, floors fractional game marks and sums the results. It submits the last synchronized workspace on timeout. Meeting the threshold makes a student eligible for selection. The merit list uses the previous level’s score, then the shortest active time. Failure ends the attempt. Students who clear Level 3 win. Rankings use total score descending, then cumulative active milliseconds ascending. Exact ties share rank with competition-style gaps.
 
 ## Verify the build
 

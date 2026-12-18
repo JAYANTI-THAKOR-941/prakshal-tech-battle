@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Drag, Drop, Workspace } from '../../shared/Activities'
-import { Cable, Check, Network } from 'lucide-react'
+import { Cable } from 'lucide-react'
 function Wire({ label }) {
   if (!label) return <i className="wire" />
   const c = label.split(' ').pop().toLowerCase()

@@ -1,3 +1,4 @@
+import { closeSelection } from '../engine/competition/result.js'
 import PDFDocument from 'pdfkit'
 import QRCode from 'qrcode'
 import { randomUUID } from 'node:crypto'
@@ -30,7 +31,7 @@ export async function publish(event) {
         competitionId: c.id,
         eventId: event.id,
         current: true,
-        result: { $exists: true },
+        $or: [{ result: { $exists: true } }, { status: 'qualified' }],
       })
         .sort({ 'progress.totalScore': -1, 'progress.totalTime': 1 })
         .populate('studentId', 'fullName')
@@ -39,6 +40,7 @@ export async function publish(event) {
       )
       const ranks = new Map(winners.map((r) => [r.id, r.rank]))
       for (const row of rows) {
+        closeSelection(row)
         row.result.rank = ranks.get(row.id)
         row.result.isPublished = true
         row.result.displayName = row.studentId.fullName

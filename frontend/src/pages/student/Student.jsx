@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -135,7 +135,7 @@ function Records({ certs }) {
                   </h3>
                   <p>
                     {r.competitionId} • Attempt {r.attemptNumber} •{' '}
-                    {r.current ? r.status : 'Retry authorized'}
+                    {r.current ? r.status.replaceAll('-', ' ') : 'Retry authorized'}
                   </p>
                   <h4 className="mt-2">
                     {r.progress.totalScore} marks • {duration(r.progress.totalTime)}{' '}
@@ -210,7 +210,10 @@ function Journey({ a, detail }) {
             {winner
               ? 'Competition winner! You cleared all three levels.'
               : a.result
-                ? user.practice ? 'Practice ended. Try again above.' : 'Eliminated • Your official attempt has ended.'
+                ? user.practice ? 'Practice ended. Try again above.'
+                  : status === 'not-selected' ? 'Event complete. You passed Level ' + last.number + ' and were not selected for the next level.'
+                  : status === 'did-not-start' ? 'Event complete. You were selected but did not start the next level.'
+                  : 'Eliminated • Your official attempt has ended.'
                 : playing
                   ? 'Level ' + last.number + ' in progress'
                   : pending

@@ -20,7 +20,6 @@ import {
   MessagesSquare,
   Settings,
   ClipboardList,
-  Search,
   Plus,
   Upload,
   SquarePen,
@@ -125,6 +124,13 @@ function Summary() {
   const data = Object.entries(s).map(([key, value], i) => ({ name: titles[i], value, key }))
   return (
     <div className="stack">
+      <div className="card row spread flex-wrap gap-3">
+        <div>
+          <h3>Merit selection</h3>
+          <p>Review previous scores and grant access to the next level.</p>
+        </div>
+        <Link className="btn small" to="/admin/merit"><Medal size={17} /> Review merit list</Link>
+      </div>
       <div className="stats">
         {data.map(({ name, value, key }) => (
           <article className="card" key={key}>
@@ -467,7 +473,7 @@ function Table({ name }) {
   const filters = {
     ...(['monitoring', 'students', 'results', 'winners'].includes(name) && {
       competition: ['hardware', 'networking'],
-      status: ['ready', 'playing', 'qualified', 'eliminated', 'winner'],
+      status: ['ready', 'playing', 'qualified', 'not-selected', 'did-not-start', 'eliminated', 'winner'],
     }),
     ...(name === 'students' && {
       batch: site.batches.map((c) => c.name),

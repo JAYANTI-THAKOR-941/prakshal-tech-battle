@@ -1,5 +1,4 @@
 import { useLocation, useParams, Link, useNavigate } from 'react-router-dom'
-import { useState } from 'react'
 import { Head, Loading, Empty } from '../../components/common/UI'
 import { Board } from '../../components/home/Board'
 import { Battles, Roadmap } from '../../components/home/Battles'

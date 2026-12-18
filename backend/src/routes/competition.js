@@ -219,14 +219,14 @@ router.post(['/games/:id/:action', '/levels/:id/submit'], ...student, async (req
     409,
   )
   if (action === 'test') {
-    ensure(!g.assignedChallenge.view.activity, 'Test unavailable', 403)
+    const { view, key } = g.assignedChallenge
+    ensure(!view.activity && !(id === 'h5' && view.fields), 'Test unavailable', 403)
     ensure(
       ['n6', 'n8', 'n14', 'n15', 'h10', 'h15', 'h5', 'h14', 'n13'].includes(id),
       'Test unavailable',
       403,
     )
     const result = check(g.assignedChallenge, b.state)
-    const { view, key } = g.assignedChallenge
     const tickets = view.tickets?.map((_, i) => {
       const size = view.fields.length / view.tickets.length
       return Array.from({ length: size }, (_, j) => i * size + j).every((k) => b.state[k] === key[k])

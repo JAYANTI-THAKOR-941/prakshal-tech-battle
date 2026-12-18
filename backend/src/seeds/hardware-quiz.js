@@ -1,0 +1,23 @@
+// Prompt, correct answer, then three distractors. The generator shuffles both rows and options.
+export const hardwareQuiz = [
+  ["What is the main function of a computer?", "Process data into information", "Generate electricity", "Only store files", "Only display pictures"],
+  ["Which device is used to enter printed documents into a computer?", "Scanner", "Monitor", "Speaker", "Projector"],
+  ["Which device produces hard-copy output?", "Printer", "Keyboard", "Mouse", "Microphone"],
+  ["What does GIGO stand for?", "Garbage In, Garbage Out", "General Input, General Output", "Graphics In, Graphics Out", "Global Input, Global Output"],
+  ["Which component executes program instructions?", "CPU", "SMPS", "HDD", "Monitor"],
+  ["Which component connects the major internal PC components?", "Motherboard", "UPS", "Keyboard", "Heat sink"],
+  ["Which memory loses its contents when power is removed?", "RAM", "SSD", "HDD", "Flash drive"],
+  ["Which CPU unit performs arithmetic and logical operations?", "ALU", "SMPS", "BIOS", "GPU fan"],
+  ["Which storage device uses flash memory without moving parts?", "SSD", "HDD", "DVD", "Floppy disk"],
+  ["What is the primary function of an SMPS?", "Convert AC into regulated DC", "Store files", "Cool the CPU", "Display video"],
+  ["Which component maintains the real-time clock when mains power is disconnected?", "CMOS battery", "RAM", "Graphics card", "SATA cable"],
+  ["What is the purpose of thermal paste?", "Improve heat transfer to the cooler", "Increase storage capacity", "Supply CPU power", "Prevent file corruption"],
+  ["Which connector commonly carries digital video and audio?", "HDMI", "PS/2", "VGA", "SATA power"],
+  ["Which expansion interface commonly connects a dedicated graphics card?", "PCIe", "PS/2", "SATA power", "Audio jack"],
+  ["Which memory module form factor is commonly used in laptops?", "SO-DIMM", "ATX", "PCIe", "LGA"],
+  ["What does POST do during startup?", "Checks essential hardware", "Formats the system drive", "Installs Windows", "Updates applications"],
+  ["Which device provides temporary backup power during an outage?", "UPS", "SMPS", "SSD", "CPU"],
+  ["What should be done before reseating desktop RAM?", "Shut down and disconnect power", "Open a browser", "Start a disk format", "Increase screen brightness"],
+  ["A CPU overheats because its cooler is loose. What should be checked first?", "Cooler mounting and thermal contact", "Monitor resolution", "Keyboard layout", "Printer queue"],
+  ["Which Windows utility shows installed hardware and driver status?", "Device Manager", "Calculator", "Notepad", "Paint"],
+]

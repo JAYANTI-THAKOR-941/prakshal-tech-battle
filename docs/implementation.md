@@ -8,7 +8,7 @@ The public site includes both competition details, practice previews, live and p
 
 ## Game inventory
 
-Each row is one official game per track. Marks are listed in parentheses. The initial curriculum includes 108 prompts per category, generated in both directions from 54 concepts per field, plus 20 network and 20 PC service scenarios. Most games use practical state and assigned constraints. Rapid Fire uses the question bank.
+Each row is one official game per track. Marks are listed in parentheses. The initial curriculum includes 108 prompts per category, generated in both directions from 54 concepts per field, plus 20 network and 20 PC service scenarios. Most games use practical state and assigned constraints. Rapid Fire draws from the CCNA log sheet. The hardware quiz uses its own 20-question bank.
 
 | Level | Network Warriors | Hardware Heroes |
 | --- | --- | --- |
@@ -16,11 +16,11 @@ Each row is one official game per track. Marks are listed in parentheses. The in
 | 1 | n2 Network Device Detective (20), match equipment to service needs | h2 Port Finder (20), inspect rear I/O |
 | 1 | n3 Match the Components (20), draw function links | h3 Component Matcher (20), patch functions |
 | 1 | n4 Cable Master (20), fit connectors | h4 Hardware Sorting (20), assign categories |
-| 1 | n5 Rapid Fire (20), timed terminology | h5 Memory Master (20), pair photos and names |
+| 1 | n5 Rapid Fire (20), CCNA questions | h5 Hardware Knowledge Challenge (20), hardware MCQs |
 | 2 | n6 RJ45 Cable Puzzle (20), wire both ends and test | h6 Motherboard Puzzle (20), position 11 labels |
-| 2 | n7 Topology Builder (20), construct a graph | h7 RAM Challenge (15), fit memory by specification |
-| 2 | n8 Connect the Devices (20), select leads and ports | h8 Storage Master (15), fit drives and cable sets |
-| 2 | n9 IP Address Challenge (20), classify dotted addresses | h9 Power Connection Challenge (20), route SMPS plugs |
+| 2 | n7 OSI Layer Puzzle (20), stack layers and assign protocols | h7 PC Maintenance Lab (15), order service steps |
+| 2 | n8 Network Crossword (20), solve ten clues | h8 Control Panel Challenge (15), apply five settings |
+| 2 | n9 IP Address Challenge (20), classify dotted addresses | h9 Device Manager Lab (20), diagnose and verify repairs |
 | 2 | n10 Network Classification (20), sort scopes and media | h10 Virtual PC Assembly (30), populate case, inspect and boot |
 | 3 | n11 IP Configuration Simulator (20), configure a client | h11 BIOS Simulator (15), inspect hardware and edit boot order |
 | 3 | n12 Network Command Challenge (15), simulated console | h12 Fault Finder (20), inspect evidence and diagnose |
@@ -30,7 +30,7 @@ Each row is one official game per track. Marks are listed in parentheses. The in
 
 ## Persistence
 
-The 16 Mongoose collection models are User, Course, Batch, Competition, Event, Level, Game, Question, Scenario, Enrollment, Certificate, Announcement, ContactEnquiry, AuditLog, Settings and PasswordResetToken. User includes the admin role. GameAttempt, LevelAttempt, StudentProgress and Result are embedded schemas under Enrollment. Leaderboard is an indexed projection of current attempts. This avoids a second scoreboard that could diverge from the score a student sees. Publication stores official display names and ranks.
+The Mongoose collection models are User, Course, Batch, Competition, Event, Level, Game, Question, Scenario, Enrollment, Practice, Certificate, Announcement, ContactEnquiry, AuditLog, Settings and PasswordResetToken. User includes the admin role. GameAttempt, LevelAttempt, StudentProgress and Result are embedded schemas under Enrollment. Leaderboard is an indexed projection of current attempts. This avoids a second scoreboard that could diverge from the score a student sees. Publication stores official display names and ranks.
 
 A unique partial index enforces one current enrollment per event and student. A second partial index prevents two participants from claiming the same numbered capacity slot. The document version, current game ID and state revision protect writes. Historical attempts are retained on retries. Assignment keys stay on the server. The service calculates partial credit and the browser displays the returned marks.
 

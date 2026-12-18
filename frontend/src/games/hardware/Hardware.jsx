@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Panel, Memory } from './level1/Bench'
 import Assembly from './level2/Assembly'
 import { Bios, Recovery } from './level3/Firmware'
-import { Workspace, Drag, Drop, Fields, Picture } from '../shared/Activities'
+import { Workspace, Drag, Drop, Fields } from '../shared/Activities'
 import './hardware.css'
 function Ram({ v, s, set }) {
   const [part, select] = useState()

@@ -10,7 +10,6 @@ import {
   ChevronLeft,
   LoaderCircle,
 } from 'lucide-react'
-import toast from 'react-hot-toast'
 import { http, warn, store, duration, useNow, useData } from '../../api'
 import { Fullscreen, Loading, Empty, Modal } from '../../components/common/UI'
 import Game from '../../games/Game'
@@ -93,8 +92,18 @@ function Play({ initial, done, offset }) {
   const time = useNow(),
     remaining = practice ? Infinity : Math.max(0, new Date(l.deadline) - time - offset)
   const key = 'pending-' + g._id
-  const [draft] = useState(() => JSON.parse(sessionStorage.getItem(key) || 'null'))
+  const [draft] = useState(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key) || 'null')
+      if (saved?.attemptId === g._id && Number.isInteger(saved.rev) &&
+          saved.state && typeof saved.state === 'object' && !Array.isArray(saved.state)) return saved
+    } catch {
+      // A broken draft should not prevent loading the last server save.
+    }
+    return null
+  })
   const pending = draft?.rev > g.rev
+  const [resetCount, resetGame] = useState(0)
   const [s, setState] = useState(pending ? draft.state : g.savedState || {})
   const revision = useRef(pending ? draft.rev : g.rev)
   const state = useRef(s),
@@ -169,10 +178,12 @@ function Play({ initial, done, offset }) {
   }, [])
   async function submit() {
     if (locked.current) return
-    if (!practice && (v.lab || v.activity) && remaining) {
+    const quiz = (v.id === 'h5' || v.id === 'n5') && v.fields
+    if (!practice && (quiz || v.lab || v.activity) && remaining) {
       const blanks = v.activity === 'crossword'
         ? v.words.filter((word) => word.cells.some((cell) => !state.current[cell])).length
-        : Array.from({ length: v.count }, (_, i) => state.current[i]).filter((x) => !x).length
+        : Array.from({ length: quiz ? quiz.length : v.count }, (_, i) => state.current[i])
+            .filter(value => value == null || value === '').length
       if (blanks && !window.confirm(blanks + ' unanswered. Submit anyway? You cannot return to this mission.')) return
     }
     locked.current = true
@@ -243,6 +254,7 @@ function Play({ initial, done, offset }) {
         </aside>
         <section className="stage">
           <Game
+            key={resetCount}
             {...{ v, s, set, remaining }}
             test={(state) => http.post(path + '/test', { ...payload(), state })}
           />
@@ -275,6 +287,7 @@ function Play({ initial, done, offset }) {
             className="btn mt-5"
             onClick={() => {
               set({})
+              resetGame(n => n + 1)
               ask(false)
             }}
           >
