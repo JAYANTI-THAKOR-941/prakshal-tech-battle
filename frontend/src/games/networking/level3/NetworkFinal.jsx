@@ -1,3 +1,4 @@
+import RouterLab from './RouterLab'
 import SubnetLab from './SubnetLab'
 import Infrastructure from './Infrastructure'
 import { Router, Network, Monitor, Server, Terminal, Calculator } from 'lucide-react'
@@ -5,6 +6,7 @@ import './network-final.css'
 export default function NetworkFinal({v,s,set}) {
  if(v.id==='n11' && v.layoutVersion===2) return <Infrastructure v={v} s={s} set={set}/>
  if(v.id==='n12') return <SubnetLab v={v} s={s} set={set}/>
+ if(v.id==='n13') return <RouterLab v={v} s={s} set={set}/>
  const icons = {n11:Network,n12:Calculator,n13:Terminal,n14:Server,n15:Monitor}
  const Icon = icons[v.id] || Network
  const filled = v.fields.filter((_,i)=>s[i]).length
