@@ -6,40 +6,8 @@
   touch-action: none;
   cursor: move;
 }
-.mainboard {
-  position: relative;
-  min-width: 340px;
-  aspect-ratio: 1;
-  max-width: none;
-  background: #193d37;
-  margin: auto;
-}
-.spot {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  display: grid;
-  place-items: center;
-  gap: 3px;
-}
-.mainboard .spot small {
-  position: absolute;
-  top: 100%;
-  width: max-content;
-  max-width: 105px;
-  z-index: 1;
-  pointer-events: none;
-}
-.mainboard .drop {
-  border-radius: 50%;
-  background: #e7ffc7eb;
-  width: 33px;
-  height: 33px;
-  min-height: 0;
-  padding: 0;
-  border: 2px solid #fff;
-  box-shadow: 0 2px 6px #0006;
-  font-weight: 700;
-}
+.spot { display: grid; place-items: center; gap: 3px; }
+
 .spot small {
   color: white;
   font-size: 10px;
@@ -307,11 +275,6 @@
   from {
     opacity: 0;
     transform: translateY(12px);
-  }
-}
-@media (min-width: 1200px) {
-  .mainboard {
-    max-width: none;
   }
 }
 @media (max-width: 680px) {

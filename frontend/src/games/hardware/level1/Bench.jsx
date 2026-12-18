@@ -1,6 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
 import { ZoomIn, ZoomOut } from 'lucide-react'
-import Mainboard from '../level2/Mainboard'
 import { Drag, Drop, Workspace, Picture } from '../../shared/Activities'
 import { duration } from '../../../api'
 const ports = ['usb', 'typec', 'hdmi', 'vga', 'dp', 'ps', 'jack', 'power']
@@ -50,23 +49,9 @@ function PortPicture({ type }) {
     </span>
   )
 }
-const spots = [
-  [46, 33],
-  [72, 35],
-  [43, 67],
-  [89, 78],
-  [47, 82],
-  [71, 73],
-  [52, 55],
-  [89, 39],
-  [22, 7],
-  [61, 13],
-  [83, 93],
-]
 export function Panel({ v, s, set }) {
   const [scale, zoom] = useState(1),
     [label, select] = useState(0)
-  const port = v.id === 'h2'
   function place(i, n) {
     const next = { ...s, [i]: n }
     v.items.forEach((_, j) => {
@@ -95,7 +80,7 @@ export function Panel({ v, s, set }) {
   return (
     <Workspace assign={place}>
       <div className="row spread mb-3">
-        <strong>{port ? 'Hardware port photographs' : 'ATX mainboard'}</strong>
+        <strong>Hardware port photographs</strong>
         <div className="row">
           <button className="icon" aria-label="Zoom out" onClick={() => zoom(Math.max(1, scale - 0.25))}>
             <ZoomOut />
@@ -116,28 +101,18 @@ export function Panel({ v, s, set }) {
         onPointerUp={() => (pan.current = null)}
         onPointerCancel={() => (pan.current = null)}
       >
-        <div
-          className={port ? 'backplate' : 'mainboard'}
-          style={{
-            width: port ? scale * 100 + '%' : 'min(' + scale * 100 + '%, ' + scale * 420 + 'px)',
-          }}
-        >
-          {!port && <Mainboard />}
-          {(port ? ports : spots).map((x, n) => {
+        <div className="backplate" style={{ width: scale * 100 + '%' }}>
+          {ports.map((x, n) => {
             const tagged = v.items.findIndex((_, i) => s[i] === n)
             return (
-              <div key={n} className="spot" style={!port ? { left: x[0] + '%', top: x[1] + '%' } : {}}>
+              <div key={n} className="spot">
                 <Drop
                   id={n}
                   aria-label={'Socket ' + (n + 1)}
                   onClick={() => place(label, n)}
                   className={tagged !== -1 ? 'active' : ''}
                 >
-                  {port ? (
-                    <span className="port-image"><PortPicture type={x} /></span>
-                  ) : (
-                    n + 1
-                  )}
+                  <span className="port-image"><PortPicture type={x} /></span>
                 </Drop>
                 {tagged !== -1 && <small>{v.items[tagged]}</small>}
               </div>

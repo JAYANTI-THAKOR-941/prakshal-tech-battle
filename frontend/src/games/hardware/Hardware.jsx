@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Panel, Memory } from './level1/Bench'
+import Mainboard from './level2/Mainboard'
 import Assembly from './level2/Assembly'
 import { Bios, Recovery } from './level3/Firmware'
 import { Workspace, Drag, Drop, Fields } from '../shared/Activities'
@@ -117,7 +118,7 @@ export default function Hardware(props) {
   const C = {
     h2: Panel,
     h5: Memory,
-    h6: Panel,
+    h6: Mainboard,
     h7: Ram,
     h8: Storage,
     h10: Assembly,

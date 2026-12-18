@@ -18,3 +18,7 @@ Four columns four rows exactly, all fully in frame and separate, no extra object
 ## networking/networking.webp and hardware/hardware.webp
 
 Wide 2:1 transparent image, two separate high-end 3D rendered vignettes for educational tech competition cards, separated by a generous completely transparent gap. Each centered in its own equal square half, no cropping. Bright studio lighting, softly rounded forms, crisp premium miniature electronics product render with lifelike intricate details, viewed at a dynamic isometric angle from slightly above. On LEFT a white wifi router with black antennas perched on a dark charcoal rack network switch with glowing bright blue accents and LED lights, a vivid blue ethernet cable looping in front, detailed RJ45 plug, glossy floating blue wifi signal symbol and tiny blue floating cubes. On RIGHT a white gaming desktop PC tower with dark glass, bright green ring fans, a leaning dark motherboard and a large silver processor chip floating in front and tilted, a green RAM stick, a few tiny green floating cubes. Both distinct, disconnected, fully visible, no floor, no platforms, no text, no logos. Transparent background.
+
+## hardware/b450.webp
+
+[ASUS TUF B450-PLUS GAMING 20181221](https://commons.wikimedia.org/wiki/File:ASUS_TUF_B450-PLUS_GAMING_20181221.jpg) by Tiia Monto, via Wikimedia Commons. The photo was converted to WebP. The puzzle rotates it for display and overlays interactive component markers. The photo and annotated view are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
