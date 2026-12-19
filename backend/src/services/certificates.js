@@ -2,6 +2,7 @@ import { closeSelection } from '../engine/competition/result.js'
 import PDFDocument from 'pdfkit'
 import QRCode from 'qrcode'
 import { randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { origin } from '../config/database.js'
 import { Enrollment, Certificate, Competition, Event } from '../models/index.js'
 import { ranked } from '../engine/scoring/index.js'
@@ -83,12 +84,16 @@ export async function generateCertificates(event) {
     )
   }
 }
-// Dedicated award layout for the two Hardware Heroes placements.
+// The official Prakshal logo is bundled with the backend so PDFs do not rely on a remote download.
+const prakshalLogo = readFileSync(new URL('../assets/prakshal-logo.png', import.meta.url))
+
 function placementPdf(c, qr) {
   const winner = c.rank === 1
-  const palette = winner
-    ? { ink: '#153D2D', accent: '#AC7725', light: '#F5E8C7', dark: '#754E15', paper: '#FFFCF4' }
-    : { ink: '#203A48', accent: '#788C9C', light: '#E7EEF3', dark: '#435B6E', paper: '#FAFCFE' }
+  const green = '#21683B', forest = '#174A2B', lime = '#A2D42A'
+  const ink = '#17382A', muted = '#546B5B', pale = '#F1F7EC'
+  const accent = winner ? '#B78A38' : '#81918B'
+  const awardInk = winner ? '#76541D' : '#42574E'
+  const awardFill = winner ? '#FBF2DB' : '#EAF0ED'
   const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margin: 0 })
   const chunks = []
   const done = new Promise((resolve, reject) => {
@@ -97,57 +102,79 @@ function placementPdf(c, qr) {
     doc.on('error', reject)
   })
   const { width: w, height: h } = doc.page
-  const { ink, accent, light, dark, paper } = palette
-  // Printed background and a double frame with restrained corner ornament.
-  doc.rect(0, 0, w, h).fill(paper)
-  doc.rect(12, 12, w-24, h-24).lineWidth(2).stroke(ink)
-  doc.rect(20, 20, w-40, h-40).lineWidth(0.8).stroke(accent)
-  doc.rect(27, 27, w-54, h-54).lineWidth(0.4).stroke(accent)
-  for (const [x,y,sx,sy] of [[28,28,1,1],[w-28,28,-1,1],[28,h-28,1,-1],[w-28,h-28,-1,-1]]) {
-    doc.save().translate(x,y).scale(sx,sy)
-    doc.path('M0 0 L78 0 L0 78 Z').fill(ink)
-    doc.path('M0 10 L56 10 L10 56 L10 0').lineWidth(1.1).stroke(accent)
-    doc.path('M0 0 L30 0 L0 30 Z').fill(accent)
-    doc.restore()
-  }
-  const center = (label, y, size, font = 'Helvetica', color = ink, width = w-120) => {
-    const value = String(label ?? '')
+  const mid = w / 2
+  const center = (value, y, size, font = 'Helvetica', color = ink, width = w - 120) => {
+    value = String(value ?? '')
     doc.font(font).fontSize(size).fillColor(color)
     while (doc.widthOfString(value) > width && size > 10) doc.fontSize(--size)
-    doc.text(value, (w-width)/2, y, { width, align: 'center', lineBreak: false })
+    doc.text(value, mid - doc.widthOfString(value) / 2, y, { lineBreak: false })
   }
-  center('PRAKSHAL IT ACADEMY  |  GANDHINAGAR', 56, 13, 'Helvetica-Bold', ink)
-  center('PRAKSHAL TECH BATTLE', 82, 19, 'Helvetica-Bold', ink)
-  doc.moveTo(w/2-100,110).lineTo(w/2+100,110).lineWidth(1).stroke(accent)
-  // Medal icon and ribbon, using vector artwork that prints cleanly.
-  const mx=w/2, my=154
-  doc.path('M'+(mx-23)+' '+(my+13)+' L'+(mx-28)+' '+(my+56)+' L'+(mx-9)+' '+(my+47)+' L'+mx+' '+(my+60)+' L'+(mx+7)+' '+(my+20)+' Z').fill(dark)
-  doc.path('M'+(mx+23)+' '+(my+13)+' L'+(mx+28)+' '+(my+56)+' L'+(mx+9)+' '+(my+47)+' L'+mx+' '+(my+60)+' L'+(mx-7)+' '+(my+20)+' Z').fill(accent)
-  doc.circle(mx,my,36).fillAndStroke(light,accent)
-  doc.circle(mx,my,29).lineWidth(1.2).stroke(accent)
-  doc.font('Helvetica-Bold').fontSize(26).fillColor(dark).text(String(c.rank),mx-25,my-14,{width:50,align:'center',lineBreak:false})
-  center('CERTIFICATE OF ACHIEVEMENT', 218, 12, 'Helvetica-Bold', dark)
-  center(winner ? 'WINNER' : 'RUNNER-UP', 242, 43, 'Times-Bold', ink)
-  center('Proudly presented to', 305, 13, 'Helvetica', dark)
-  center(c.fullName, 329, 40, 'Times-BoldItalic', ink, w-150)
-  doc.moveTo(w/2-205,381).lineTo(w/2+205,381).lineWidth(0.8).stroke(accent)
-  center('For outstanding performance in the Hardware Heroes competition', 393, 13, 'Helvetica', ink)
-  center('Rank '+c.rank+'  |  '+c.score+' marks', 418, 17, 'Helvetica-Bold', dark)
-  doc.image(qr, 69, 463, { width: 66, height: 66 })
-  doc.font('Helvetica').fontSize(8).fillColor(ink).text('Scan to verify', 58, 534, {width:88,align:'center'})
-  const formattedDate = new Date(c.date).toLocaleDateString('en-IN', {day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'})
-  center('Issued '+formattedDate, 483, 11, 'Helvetica', ink, 360)
-  center(c.certificateId, 505, 8, 'Helvetica', dark, 385)
-  doc.moveTo(w-226,511).lineTo(w-68,511).lineWidth(0.8).stroke(accent)
-  doc.font('Helvetica-Bold').fontSize(9).fillColor(ink).text('Authorized signatory',w-226,519,{width:158,align:'center'})
-  if (c.status !== 'published') center(String(c.status).toUpperCase(),550,10,'Helvetica-Bold',dark)
+  const line = (x1, y, x2, color, weight = 1) =>
+    doc.moveTo(x1, y).lineTo(x2, y).lineWidth(weight).stroke(color)
+
+  // White, print-friendly stock with Prakshal's forest-green and lime accents.
+  doc.rect(0, 0, w, h).fill('#FFFFFF')
+  doc.rect(13, 13, w - 26, h - 26).lineWidth(2.5).stroke(forest)
+  doc.rect(23, 23, w - 46, h - 46).lineWidth(0.7).stroke('#89B453')
+  for (const [x,y,sx,sy] of [[24,24,1,1],[w-24,h-24,-1,-1]]) {
+    doc.save().translate(x,y).scale(sx === -1 ? sx * 0.63 : sx, sy === -1 ? sy * 0.63 : sy)
+    doc.path('M0 0 L174 0 L0 174 Z').fill(pale)
+    doc.path('M0 0 L136 0 L0 136 Z').fill(forest)
+    doc.path('M0 0 L105 0 L0 105 Z').fill(green)
+    doc.path('M0 0 L78 0 L0 78 Z').fill(lime)
+    doc.restore()
+  }
+  for (const [x,y,sx,sy] of [[w-24,24,-1,1],[24,h-24,1,-1]]) {
+    doc.save().translate(x,y).scale(sx,sy)
+    doc.path('M0 76 L0 0 L76 0').lineWidth(2).stroke(green)
+    doc.path('M10 56 L10 10 L56 10').lineWidth(0.9).stroke(lime)
+    doc.restore()
+  }
+
+  doc.image(prakshalLogo, mid - 171, 41, { width: 342 })
+  const year = new Date(c.date).toLocaleDateString('en-IN', {year:'numeric',timeZone:'Asia/Kolkata'})
+  center('PRAKSHAL TECH BATTLE ' + year + '  |  GANDHINAGAR', 118, 12, 'Helvetica-Bold', green)
+  line(mid - 94, 139, mid + 94, lime, 1.8)
+  center('Certificate of Achievement', 155, 32, 'Times-Bold', forest)
+
+  // Placement medallion with metallic accent; the surrounding certificate stays on-brand.
+  const bx = mid - 106, by = 204
+  doc.roundedRect(bx, by, 212, 37, 18.5).fillAndStroke(awardFill, accent)
+  doc.circle(bx + 20, by + 18.5, 12).fillAndStroke('#FFFFFF', accent)
+  doc.font('Helvetica-Bold').fontSize(13).fillColor(awardInk)
+  const rank = String(c.rank)
+  doc.text(rank, bx + 20 - doc.widthOfString(rank)/2, by + 12, { lineBreak: false })
+  doc.font('Helvetica-Bold').fontSize(16).fillColor(awardInk)
+  const title = winner ? 'WINNER' : 'RUNNER-UP'
+  doc.text(title, bx + 123 - doc.widthOfString(title)/2, by + 11, { lineBreak: false })
+
+  center('This certificate is proudly presented to', 259, 13, 'Helvetica', muted)
+  center(c.fullName, 282, 43, 'Times-BoldItalic', forest, w - 170)
+  line(mid - 216, 334, mid + 216, '#A3C47F', 0.95)
+  center('In recognition of outstanding performance and technical skills in', 349, 12, 'Helvetica', muted)
+  center('Hardware Heroes Competition', 370, 23, 'Helvetica-Bold', green)
+  center('Rank ' + c.rank + '   |   ' + c.score + ' Marks', 403, 15, 'Helvetica-Bold', forest)
+  line(64, 446, w - 64, '#D9E5D2', 0.8)
+
+  doc.image(qr, 71, 463, { width: 68, height: 68 })
+  doc.font('Helvetica').fontSize(8).fillColor(muted)
+    .text('Scan to verify', 57, 535, { width: 96, align: 'center' })
+  const formattedDate = new Date(c.date).toLocaleDateString('en-IN', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata',
+  })
+  center('Issued on ' + formattedDate, 482, 11, 'Helvetica-Bold', forest)
+  center(c.certificateId, 503, 8, 'Helvetica', muted, 380)
+  line(w - 248, 510, w - 98, green, 0.8)
+  doc.font('Helvetica-Bold').fontSize(10).fillColor(forest)
+    .text('Authorized Signatory', w - 248, 518, { width: 150, align: 'center' })
+  if (c.status !== 'published') center(String(c.status).toUpperCase(), 542, 10, 'Helvetica-Bold', awardInk)
   doc.end()
   return done
 }
 
 export async function pdf(c) {
   const qr = await QRCode.toBuffer(origin + '/verify-certificate/' + c.certificateId, {
-    margin: 1,
+    margin: 4,
     width: 320,
   })
   if (c.competition === 'Hardware Heroes' && ((c.rank === 1 && c.title === 'Winner') || (c.rank === 2 && c.title === 'Runner-up')))
