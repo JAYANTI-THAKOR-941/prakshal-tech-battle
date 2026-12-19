@@ -21,7 +21,8 @@ export default function Merit() {
     try {
       await http.post('/admin/merit/' + row.id, { track, level, selected: !row.selected })
       toast.success(row.name + (row.selected ? ' · Access revoked' : ' · Selected for Level ' + level))
-      if (filter && data.rows.length === 1 && page > 1) update({ page: page - 1 })
+      if (['selected', 'pending'].includes(filter) && data.rows.length === 1 && page > 1)
+        set(q => ({ ...q, page: page - 1 }))
     } catch (e) {
       warn(e)
     } finally {
@@ -35,7 +36,7 @@ export default function Merit() {
       <div>
         <small>{data?.event || 'Active event'}</small>
         <h3>Level {level} selection</h3>
-        <p>Level 1 is open to all enrolled students. Manually select students here to unlock Level {level} only.</p>
+        <p>{level === 2 ? 'Select any student who completed Level 1, including rejected students. Their original marks remain unchanged.' : 'Select students who passed Level 2 to unlock Level 3.'}</p>
       </div>
       <div className="merit-count" aria-live="polite">
         <strong>{data ? data.selected + ' / ' + data.qualified : '…'}</strong>
@@ -56,7 +57,8 @@ export default function Merit() {
         </label>
         <label>Selection
           <select value={filter} onChange={e => update({ filter: e.target.value })}>
-            <option value="">All eligible students</option><option value="pending">{data?.frozen ? 'Not selected' : 'Not selected'}</option><option value="selected">Selected</option>
+            <option value="">All eligible students</option><option value="pending">Not selected</option><option value="selected">Selected</option>
+            {level === 2 && <option value="rejected">Rejected in Level 1</option>}
           </select>
         </label>
         <label>Find a student
@@ -66,15 +68,16 @@ export default function Merit() {
       </fieldset>
       <p>Ranked by Level {level - 1} marks, then fastest time. {data?.frozen ? 'Selections are closed.' : 'You can revoke access until the student starts.'}</p>
       {error ? <p role="alert">{error}</p> : !data ? <Loading /> :
-        !data.rows.length ? <p className="merit-empty">{data.qualified ? 'No matching students on this page.' : 'Students will appear here after passing Level ' + (level - 1) + '.'}</p> :
+        !data.rows.length ? <p className="merit-empty">{data.qualified ? 'No matching students on this page.' : 'Students will appear here after ' + (level === 2 ? 'completing' : 'passing') + ' Level ' + (level - 1) + '.'}</p> :
         <div className="scroll">
           <table>
-            <thead><tr><th>Rank</th><th>Student</th><th>Batch</th><th>Marks</th><th>Time</th><th>Access</th><th>Action</th></tr></thead>
+            <thead><tr><th>Rank</th><th>Student</th><th>Batch</th><th>Marks</th><th>Time</th><th>Level {level - 1} result</th><th>Access</th><th>Action</th></tr></thead>
             <tbody>{data.rows.map(r => <tr key={r.id}>
               <td data-label="Rank"><strong>#{r.rank}</strong></td>
               <td data-label="Student"><strong>{r.name}</strong><br />{r.roll}</td>
               <td data-label="Batch">{r.batch || '—'}</td><td data-label="Marks">{r.score}</td>
               <td data-label="Time">{duration(r.time)}.{String(r.time % 1000).padStart(3, '0')}</td>
+              <td data-label={'Level ' + (level - 1) + ' result'}>{r.previousStatus === 'failed' ? <strong style={{ color: '#b91c1c' }}>Rejected</strong> : <span className="yes">Passed</span>}</td>
               <td data-label="Access">{r.started ? 'Started' : r.selected ? <span className="yes">Selected</span> : data.frozen ? 'Not selected' : 'Pending'}</td>
               <td data-label="Action">{r.started || data.frozen ? <LockKeyhole size={16} aria-label="Locked" /> :
                 <button className={r.selected ? 'link' : 'btn small'} disabled={!!busy} onClick={() => toggle(r)}>
