@@ -36,7 +36,7 @@ export async function seed(test = false) {
         name,
         number: i + 1,
         pass: [60, 70, 75][i],
-        minutes: [40, 30, 15][i],
+        minutes: [40, 30, 30][i],
         difficulty: ['Easy', 'Medium', 'Hard'][i],
       })),
     )
@@ -135,6 +135,12 @@ export async function seed(test = false) {
       'prompt',
     )
   }
+  // Upgrade existing seeded 15-minute Level 3 settings without changing other
+  // levels, custom durations, or the deadlines of attempts already in progress.
+  await db.Level.updateMany(
+    { number: 3, competitionId: { $in: ['hardware', 'networking'] }, minutes: 15 },
+    { $set: { minutes: 30 } },
+  )
   await insert(db.Scenario, scenarios, 'symptom')
   if (!(await db.Settings.exists({ _id: 'site' }))) {
     // Concurrent first starts use the same bootstrap event and site record.
