@@ -72,14 +72,15 @@ export async function start(user, id, selection) {
   ensure(user.practice || playable(event), 'This event is not open', 409)
   let a = await current(user, event)
   if (!freshPractice)
-    ensure(a && ['ready', 'qualified'].includes(a.status), 'No available level', 409)
+    ensure(a && (['ready', 'qualified'].includes(a.status) ||
+      (!practice && canEnter(a, 2))), 'No available level', 409)
   const l = await Level.findOne(freshPractice ? { _id: id } : {
     _id: id,
     competitionId: a.competitionId,
     number: a.progress.levels.length + 1,
   })
   ensure(l, 'Level locked', 403)
-  if (!practice) ensure(canEnter(a, l.number), 'Awaiting admin merit selection', 403)
+  if (!practice) ensure(canEnter(a, l.number), 'Awaiting admin selection', 403)
   ensure(await Competition.exists({ _id: l.competitionId, ...(!practice && { enabled: true }) }), 'Competition unavailable', 403)
   const games = await Game.find({
     levelId: id,
@@ -119,7 +120,14 @@ export async function start(user, id, selection) {
     })
   }
   a.startedAt ||= now
-  if (!practice) a.approvedLevel = undefined
+  if (!practice) {
+    // An explicitly selected Level 1 reject can continue, but their actual Level 1 score stays unchanged.
+    if (a.status === 'eliminated') {
+      a.result = undefined
+      a.completedAt = undefined
+    }
+    a.approvedLevel = undefined
+  }
   a.isLocked = true
   a.status = 'playing'
   a.deadline = practice ? undefined : new Date(+now + l.minutes * 60000)
