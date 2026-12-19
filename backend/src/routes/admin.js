@@ -315,8 +315,14 @@ async function entries(req, name) {
     const attempts = await db.Enrollment.find({ eventId: e._id, current: true })
       .populate('studentId', 'fullName rollNumber course batch')
       .lean()
+    const awards = name === 'winners' ? await db.Certificate.find({
+      eventId: e._id, competition: 'Hardware Heroes', status: 'published',
+      $or: [{ rank: 1, title: 'Winner' }, { rank: 2, title: 'Runner-up' }],
+    }).lean() : []
+    const awardByEnrollment = new Map(awards.map(c => [String(c.enrollmentId), c]))
     rows = attempts
-      .filter((a) => a.studentId && (name !== 'winners' || a.result?.isWinner))
+      .filter((a) => a.studentId && (name !== 'winners' || awardByEnrollment.has(String(a._id)) ||
+        (a.result?.isWinner && (a.competitionId !== 'hardware' || !awards.length))))
       .map((a) => ({
         _id: a._id,
         fullName: a.studentId.fullName,
@@ -334,9 +340,14 @@ async function entries(req, name) {
         level2: a.progress.levels[1]?.score,
         level3: a.progress.levels[2]?.score,
         totalTime: a.progress.totalTime,
-        rank: a.result?.rank,
-        published: a.result?.isPublished || false,
+        rank: awardByEnrollment.get(String(a._id))?.rank ?? a.result?.rank,
+        ...(name === 'winners' && {
+          award: awardByEnrollment.get(String(a._id))?.title || (a.result?.isWinner ? 'Winner' : '—'),
+          certificateId: awardByEnrollment.get(String(a._id))?.certificateId,
+        }),
+        published: awardByEnrollment.has(String(a._id)) || a.result?.isPublished || false,
       }))
+    if (name === 'winners') rows.sort((a,b) => a.competition.localeCompare(b.competition) || (a.rank ?? 999) - (b.rank ?? 999) || b.score - a.score)
   } else {
     const item = Object.hasOwn(resources, name) && resources[name]
     ensure(item, 'Unknown collection', 404)

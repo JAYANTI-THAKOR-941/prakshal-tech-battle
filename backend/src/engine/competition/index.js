@@ -1,6 +1,6 @@
 import { recordResult } from './result.js'
 import { canEnter } from './merit.js'
-import { Practice, Enrollment, activeEvent, Competition, Level, Game, Leaderboard } from '../../models/index.js'
+import { Practice, Enrollment, activeEvent, Competition, Level, Game, Leaderboard, Certificate } from '../../models/index.js'
 import { shortcutView } from '../validation/shortcuts.js'
 import { generate } from '../validation/challenges.js'
 import { grade, ranked, qualify } from '../scoring/index.js'
@@ -206,6 +206,25 @@ export async function sweep(changed) {
   if (due.length) changed()
 }
 export async function board(event, id, official = false) {
+  // Published placement certificates are explicit awards, independent of passing a round.
+  // Keep the participant's real scores and qualification status unchanged.
+  if (official && id === 'hardware' && ['closed', 'archived'].includes(event.status)) {
+    const awards = await Certificate.find({
+      eventId: event._id, competition: 'Hardware Heroes', status: 'published',
+      $or: [{ rank: 1, title: 'Winner' }, { rank: 2, title: 'Runner-up' }],
+    }).sort('rank').lean()
+    if (awards.length) {
+      const attempts = await Enrollment.find({ _id: { $in: awards.map(c => c.enrollmentId) } })
+        .select('progress status').lean()
+      const byId = new Map(attempts.map(a => [String(a._id), a]))
+      return awards.map(c => {
+        const a = byId.get(String(c.enrollmentId))
+        return { id: c.enrollmentId, name: c.fullName, competitionId: id,
+          level: a?.progress.levels.length || 0, totalScore: c.score,
+          totalTime: a?.progress.totalTime || 0, rank: c.rank, status: c.title, award: c.title }
+      })
+    }
+  }
   if (official && !event.published) return []
   const rows = await Leaderboard(event._id, id)
   const entries = rows

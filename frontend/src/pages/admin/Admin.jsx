@@ -89,7 +89,7 @@ const pages = {
     Medal,
     'fullName rollNumber competition level1 level2 level3 score totalTime status published',
   ],
-  winners: ['Winners', Trophy, 'rank fullName competition score totalTime published'],
+  winners: ['Winners', Trophy, 'rank fullName competition award score totalTime published'],
   certificates: ['Certificates', FileBadge, 'fullName competition title rank score status date'],
   announcements: ['Announcements', Megaphone, 'title message', 'title message', true],
   reports: ['Reports', Download],
@@ -97,7 +97,7 @@ const pages = {
   settings: ['Settings', Settings, 'address phone email social', 'address phone email social'],
   'audit-logs': ['Audit Logs', ClipboardList, 'createdAt actor action target reason'],
 }
-const primary = ['dashboard','students','competitions','monitoring','merit','leaderboard','results','winners','settings']
+const primary = ['dashboard','students','competitions','monitoring','merit','leaderboard','results','winners','certificates','settings']
 const links = primary.map(p => ['/admin/' + p, pages[p][0], pages[p][1]])
 const words = (x) => x.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase())
 const bools = ['isActive', 'registration', 'participation', 'enabled', 'resolved']
@@ -474,15 +474,19 @@ function Table({ name }) {
               Activate
             </button>
           ))}
+        {['certificates', 'winners'].includes(name) && r.certificateId && (
+          <>
+            <a target="_blank" rel="noopener noreferrer" className="btn small outline"
+              href={base + '/certificates/' + r.certificateId + '/download'}>
+              View PDF
+            </a>
+            <a className="link" href={base + '/certificates/' + r.certificateId + '/download?download=1'}>
+              Download PDF
+            </a>
+          </>
+        )}
         {name === 'certificates' && (
           <>
-            <a
-              target="_blank"
-              className="link"
-              href={base + '/certificates/' + r.certificateId + '/download'}
-            >
-              PDF
-            </a>
             <button
               className="link"
               onClick={() => {
@@ -507,6 +511,7 @@ function Table({ name }) {
       competition: ['hardware', 'networking'],
       status: ['ready', 'playing', 'qualified', 'not-selected', 'did-not-start', 'eliminated', 'winner'],
     }),
+    ...(name === 'certificates' && { competition: ['Hardware Heroes', 'Network Warriors'], status: ['published', 'draft', 'revoked'] }),
     ...(name === 'students' && {
       batch: site.batches.map((c) => c.name),
       course: site.courses.map((c) => c.name),

@@ -109,7 +109,7 @@ export function Board({ official = false, compact = false, initial = 'networking
                       <td>{duration(r.totalTime)}</td>
                       <td>
                         {official
-                          ? [
+                          ? r.award || [
                               '',
                               'Ultimate ' + (id === 'networking' ? 'Network' : 'Hardware') + ' Champion',
                               (id === 'networking' ? 'Network' : 'Hardware') + ' Expert',
