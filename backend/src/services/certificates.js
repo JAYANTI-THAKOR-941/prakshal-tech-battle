@@ -89,6 +89,7 @@ const prakshalLogo = readFileSync(new URL('../assets/prakshal-logo.png', import.
 
 // Bundled, licensed typefaces make print output consistent across platforms.
 const certificateFonts = {
+  Formal: readFileSync(new URL('../assets/BodoniModa-Bold.ttf', import.meta.url)),
   Display: readFileSync(new URL('../assets/PlayfairDisplay-Regular.ttf', import.meta.url)),
   Body: readFileSync(new URL('../assets/DMSans-Regular.ttf', import.meta.url)),
   Strong: readFileSync(new URL('../assets/DMSans-Bold.ttf', import.meta.url)),
@@ -111,11 +112,12 @@ function placementPdf(c, qr) {
   const { width: w, height: h } = doc.page
   const railX = 22, railW = 207, railMid = railX + railW / 2
   const bodyL = 260, bodyR = w - 48, bodyMid = (bodyL + bodyR) / 2
-  const center = (value, x, y, size, font = 'Body', color = ink, maxWidth = 500) => {
+  const center = (value, x, y, size, font = 'Body', color = ink, maxWidth = 500, spacing = 0) => {
     value = String(value ?? '')
     doc.font(font).fontSize(size).fillColor(color)
-    while (doc.widthOfString(value) > maxWidth && size > 10) doc.fontSize(--size)
-    doc.text(value, x - doc.widthOfString(value) / 2, y, { lineBreak: false })
+    const width = () => doc.widthOfString(value) + Math.max(0, value.length - 1) * spacing
+    while (width() > maxWidth && size > 10) doc.fontSize(--size)
+    doc.text(value, x - width() / 2, y, { lineBreak: false, characterSpacing: spacing })
   }
   const rule = (x1, y, x2, color, weight = 1) =>
     doc.moveTo(x1, y).lineTo(x2, y).lineWidth(weight).stroke(color)
@@ -169,20 +171,28 @@ function placementPdf(c, qr) {
   const year = new Date(c.date).toLocaleDateString('en-IN', {year:'numeric',timeZone:'Asia/Kolkata'})
   center('PRAKSHAL TECH BATTLE ' + year + '  |  GANDHINAGAR', bodyMid, 116, 11, 'Strong', green, 500)
   rule(bodyMid - 75, 138, bodyMid + 75, lime, 2.1)
-  center('Certificate of', bodyMid, 151, 29, 'Display', ink)
-  center('Achievement', bodyMid, 187, 36, 'Display', forest)
-  center('Proudly presented to', bodyMid, 244, 13, 'Body', muted)
-  center(c.fullName, bodyMid, 267, 41, 'Display', forest, bodyR - bodyL - 14)
-  rule(bodyL + 42, 328, bodyR - 42, '#AEC6A5', 0.8)
-  center('For outstanding performance and technical excellence in the', bodyMid, 344, 12, 'Body', muted, 500)
-  center('Hardware Heroes Competition', bodyMid, 368, 20, 'Strong', green, 500)
+  center('CERTIFICATE', bodyMid, 149, 43, 'Formal', forest, 500, 2)
+  center('OF ACHIEVEMENT', bodyMid, 202, 14, 'Strong', green, 500, 3.4)
+  center('This certificate is proudly presented to', bodyMid, 243, 13, 'Body', muted)
+  center(String(c.fullName).toLocaleUpperCase('en-IN'), bodyMid, 266, 39, 'Formal', forest, bodyR - bodyL - 14, 1.1)
+
+  // Elegant name rule: a placement-metal diamond accent at its center.
+  rule(bodyL + 36, 320, bodyMid - 9, metal.edge, 0.8)
+  rule(bodyMid + 9, 320, bodyR - 36, metal.edge, 0.8)
+  doc.polygon([bodyMid,316],[bodyMid+4,320],[bodyMid,324],[bodyMid-4,320]).fill(metal.edge)
+  center('In recognition of exceptional technical skills, dedication and', bodyMid, 339, 12.5, 'Body', muted, 500)
+  center('outstanding performance in the', bodyMid, 357, 12.5, 'Body', muted, 500)
+  center('Hardware Heroes Competition', bodyMid, 379, 20, 'Strong', green, 500)
+  center(winner ? 'Awarded First Place for excellence in the competition.' :
+    'Awarded Second Place for excellence in the competition.', bodyMid, 406, 12, 'Body', ink, 500)
 
   // Spaced footer: issue date, real handwritten signature space, and unique ID.
-  rule(bodyL, 435, bodyR, '#CEDBC9', 0.8)
+  rule(bodyL, 439, bodyR, '#CEDBC9', 0.8)
   const date = new Date(c.date).toLocaleDateString('en-IN', {
     day:'numeric', month:'long', year:'numeric', timeZone:'Asia/Kolkata',
   })
-  center(date, bodyL + 87, 468, 14, 'Strong', ink, 172)
+  center(date, bodyL + 87, 462, 14, 'Strong', ink, 172)
+  rule(bodyL + 10, 485, bodyL + 164, green, 0.9)
   center('Date of issue', bodyL + 87, 493, 11, 'Body', muted, 172)
   rule(bodyR - 178, 485, bodyR - 12, green, 0.9)
   center('Authorized Signatory', bodyR - 95, 493, 11, 'Strong', ink, 176)
