@@ -372,7 +372,8 @@ function Table({ name }) {
     [title, , columns, editable, canAdd] = pages[name]
   const [query, filter] = useState({ page: 1, limit: 30 }),
     [item, edit] = useState(),
-    [info, detail] = useState()
+    [info, detail] = useState(),
+    [deleting, setDeleting] = useState(null)
   const [data, load, err] = useData(
     '/admin/' + name + '?' + new URLSearchParams(query),
     ['monitoring', 'results', 'winners'].includes(name),
@@ -400,6 +401,25 @@ function Table({ name }) {
       warn(e)
     }
   }
+  async function deleteStudent(student) {
+    if (deleting || !window.confirm(
+      'Permanently delete ' + student.fullName + ' (' + student.email + ')?\n\n' +
+      'Their account, attempts, scores and related records will be removed. This cannot be undone.',
+    )) return
+    setDeleting(student._id)
+    try {
+      await http.delete('/admin/students/' + student._id)
+      toast.success('Student deleted successfully')
+      if (data?.rows.length === 1 && query.page > 1)
+        filter(q => ({ ...q, page: Math.max(1, q.page - 1) }))
+      else load()
+      store.getState().update().catch(warn)
+    } catch (e) {
+      warn(e)
+    } finally {
+      setDeleting(null)
+    }
+  }
   const epath = 'events/' + site.event._id + '/'
   function controls(r) {
     const path = name + '/' + r._id
@@ -421,6 +441,17 @@ function Table({ name }) {
         )}
         {name === 'students' && (
           <>
+            <button
+              type="button"
+              className="student-delete"
+              title={'Delete ' + r.fullName}
+              aria-label={'Delete student ' + r.fullName}
+              disabled={!!deleting}
+              onClick={() => deleteStudent(r)}
+            >
+              <Trash2 size={15} />
+              {deleting === r._id ? 'Deleting…' : 'Delete'}
+            </button>
             <button className="link" onClick={() => detail(r)}>
               Details
             </button>
@@ -625,7 +656,7 @@ function Table({ name }) {
           <button
             className="link"
             disabled={query.page === 1}
-            onClick={() => update('page', query.page - 1)}
+            onClick={() => filter(q => ({ ...q, page: q.page - 1 }))}
           >
             Previous
           </button>{' '}
@@ -633,7 +664,7 @@ function Table({ name }) {
           <button
             className="link"
             disabled={query.page * 30 >= data.total}
-            onClick={() => update('page', query.page + 1)}
+            onClick={() => filter(q => ({ ...q, page: q.page + 1 }))}
           >
             Next
           </button>
