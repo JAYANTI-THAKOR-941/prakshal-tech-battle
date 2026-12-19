@@ -242,7 +242,7 @@ function Journey({ a, detail }) {
             )}
           </div>
         </div>
-        <img src={'/images/' + c._id + '/' + c._id + '.webp'} alt="" />
+        <img src={'/images/' + (c.template || c._id) + '/' + (c.template || c._id) + '.webp'} alt="" />
       </div>
       <div className="stats">
         {[
@@ -324,7 +324,7 @@ function PracticeControls({ attempt }) {
   const { site } = store()
   const go = useNavigate()
   const [busy, setBusy] = useState(false)
-  const [track, setTrack] = useState(attempt?.competitionId || 'hardware')
+  const [track, setTrack] = useState(attempt?.competitionId || site.competitions.find(c => !c.archived)?._id || 'hardware')
   const levels = site.levels.filter((l) => l.competitionId === track).sort((a, b) => a.number - b.number)
   async function play(id, gameId) {
     setBusy(true)
@@ -344,7 +344,7 @@ function PracticeControls({ attempt }) {
         <h3>Practice mode · All levels unlocked</h3>
         <p>Practice without a countdown, qualifying score or attempt limit. Your marks stay separate from official results.</p>
         <div className="row flex-wrap mt-3">
-          {site.competitions.map((c) => (
+          {site.competitions.filter(c => !c.archived).map((c) => (
             <button key={c._id} className={'btn small ' + (track === c._id ? '' : 'outline')}
               aria-pressed={track === c._id} disabled={busy} onClick={() => setTrack(c._id)}>
               {c.name}

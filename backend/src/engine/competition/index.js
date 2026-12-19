@@ -38,7 +38,7 @@ export async function enroll(user, competitionId, restart = false) {
     'Enrollment is closed',
     409,
   )
-  ensure(await Competition.exists({ _id: competitionId, enabled: true }), 'Competition unavailable')
+  ensure(await Competition.exists({ _id: competitionId, enabled: true, archived: { $ne: true } }), 'Competition unavailable')
   const Attempts = user.practice ? Practice : Enrollment
   if (restart && user.practice)
     await Practice.deleteOne({ studentId: user._id, eventId: event._id, current: true })
@@ -81,7 +81,7 @@ export async function start(user, id, selection) {
   })
   ensure(l, 'Level locked', 403)
   if (!practice) ensure(canEnter(a, l.number), 'Awaiting admin selection', 403)
-  ensure(await Competition.exists({ _id: l.competitionId, ...(!practice && { enabled: true }) }), 'Competition unavailable', 403)
+  ensure(await Competition.exists({ _id: l.competitionId, archived: { $ne: true }, ...(!practice && { enabled: true }) }), 'Competition unavailable', 403)
   const games = await Game.find({
     levelId: id,
     ...(!practice && { enabled: true }),

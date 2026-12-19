@@ -58,7 +58,7 @@ async function loadScenarios(category) {
 }
 
 export async function generate(game, scenarios = loadScenarios) {
-  const id = game._id
+  const id = game.templateId || game._id
   const view = {
     id,
     name: game.name,

@@ -111,9 +111,9 @@ export function Board({ official = false, compact = false, initial = 'networking
                         {official
                           ? r.award || [
                               '',
-                              'Ultimate ' + (id === 'networking' ? 'Network' : 'Hardware') + ' Champion',
-                              (id === 'networking' ? 'Network' : 'Hardware') + ' Expert',
-                              (id === 'networking' ? 'Network' : 'Hardware') + ' Star',
+                              'Ultimate ' + (id === 'networking' ? 'Network' : id === 'hardware' ? 'Hardware' : 'Competition') + ' Champion',
+                              (id === 'networking' ? 'Network' : id === 'hardware' ? 'Hardware' : 'Competition') + ' Expert',
+                              (id === 'networking' ? 'Network' : id === 'hardware' ? 'Hardware' : 'Competition') + ' Star',
                             ][r.rank] || 'Winner'
                           : r.status}
                       </td>

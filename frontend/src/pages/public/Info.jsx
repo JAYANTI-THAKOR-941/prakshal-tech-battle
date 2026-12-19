@@ -145,7 +145,7 @@ export default function Info() {
   const path = useLocation().pathname.split('/')[1],
     { id } = useParams()
   const { site } = store(),
-    c = site.competitions.find((t) => t._id === id)
+    c = site.competitions.find((t) => t._id === id && !t.archived)
   const choose = path === 'choose-competition',
     official = path === 'winners'
   let title, body, description

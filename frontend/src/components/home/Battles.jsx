@@ -88,16 +88,17 @@ export function Battles({ choose = false, only }) {
     <>
       <div className={only ? 'single' : 'battles'}>
         {competitions
-          .filter((c) => !only || c._id === only)
+          .filter((c) => !c.archived && (!only || c._id === only))
           .map((c) => {
             const id = c._id,
-              net = id === 'networking',
+              template = c.template || id,
+              net = template === 'networking',
               Icon = net ? Network : Cpu
             const lv = levels.filter((l) => l.competitionId === id),
               gs = games.filter((g) => lv.some((l) => l._id === g.levelId))
             const path = '/competitions/' + id
             return (
-              <article className={'battle ' + id} key={id}>
+              <article className={'battle ' + template} key={id}>
                 <div className="battlebody">
                   <span className="tag">
                     <Icon size={18} />
@@ -111,7 +112,7 @@ export function Battles({ choose = false, only }) {
                     <br />
                     Easy to hard
                   </small>
-                  <img loading="lazy" src={'/images/' + id + '/' + id + '.webp'} alt="" />
+                  <img loading="lazy" src={'/images/' + template + '/' + template + '.webp'} alt="" />
                 </div>
                 <div className="facts">
                   {[
@@ -142,7 +143,7 @@ export function Battles({ choose = false, only }) {
                     </Link>
                   )}
                   <button
-                    disabled={!gs.some((g) => g._id === (net ? 'n6' : 'h10'))}
+                    disabled={!gs.some((g) => (g.templateId || g._id) === (net ? 'n6' : 'h10'))}
                     className="link row"
                     onClick={() => show(net ? 'n6' : 'h10')}
                   >

@@ -1,5 +1,7 @@
 import { meritRows } from '../engine/competition/merit.js'
 import { Router } from 'express'
+import { randomUUID } from 'node:crypto'
+import mongoose from 'mongoose'
 import { z } from 'zod'
 import multer from 'multer'
 import { v2 as cloudinary } from 'cloudinary'
@@ -11,7 +13,7 @@ import { auth, role, safe } from '../middleware/session.js'
 import { roll } from './auth.js'
 import { stats } from './competition.js'
 import { str, profile, ensure, email, paginate } from '../utils/http.js'
-import { level, game, visible } from '../engine/competition/index.js'
+import { level, game, visible, playable } from '../engine/competition/index.js'
 import { generateCertificates, publish, pdf } from '../services/certificates.js'
 export const admin = Router()
 admin.use(auth, role('admin'))
@@ -54,7 +56,7 @@ const resources = {
   batches: [db.Batch, z.object({ name: str }), true],
   competitions: [
     db.Competition,
-    z.object({ name: str, tagline: str, description: str.max(600), enabled: flag }),
+    null, // Dedicated competition lifecycle routes below.
   ],
   events: [db.Event, event, true],
   levels: [db.Level, z.object({ name: str, minutes: num, pass: num, difficulty: str })],
@@ -117,7 +119,7 @@ admin.post('/upload', upload, async (req, res) => {
   const uploaded = await cloudinary.uploader.upload(uri, { resource_type: 'image', folder: 'battle' })
   res.json({ url: uploaded.secure_url })
 })
-const meritQuery = z.object({ track: category, level: z.coerce.number().int().min(2).max(3) })
+const meritQuery = z.object({ track: str.max(100), level: z.coerce.number().int().min(2).max(3) })
 const frozen = e => Boolean(e.publishing || e.published || e.status === 'archived')
 admin.get('/merit', async (req, res) => {
   const { track, level } = meritQuery.parse(req.query)
@@ -222,6 +224,94 @@ admin.post('/students/:id/retry', async (req, res) => {
   await db.audit(req.user, 'Authorized retry', a.id, reason)
   req.changed()
   res.json({ ok: true })
+})
+const competitionInfo = z.object({
+  name: str.max(100), tagline: str.max(160), description: str.max(600),
+})
+const newCompetition = competitionInfo.extend({ template: category }).strict()
+const getCompetition = async id => {
+  const c = await db.Competition.findOne({ _id: id, archived: { $ne: true } })
+  ensure(c, 'Competition not found', 404)
+  return c
+}
+async function competitionChanged(req, res, action, id) {
+  await db.audit(req.user, action, id)
+  req.changed()
+  res.json({ ok: true, id })
+}
+admin.post('/competitions', async (req, res) => {
+  const b = newCompetition.parse(req.body)
+  const id = 'battle-' + randomUUID()
+  const levels = await db.Level.find({ competitionId: b.template }).sort('number').lean()
+  ensure(levels.length === 3, 'Template must have three levels', 409)
+  const games = await db.Game.find({ levelId: { $in: levels.map(l => l._id) } }).lean()
+  ensure(levels.every(l => games.some(g => g.levelId === l._id && g.enabled)), 'Template has an empty level', 409)
+  const levelIds = new Map(levels.map(l => [l._id, id + '-l' + l.number]))
+  try {
+    await db.Level.insertMany(levels.map(({ _id, name, number, minutes, pass, difficulty }) =>
+      ({ _id: levelIds.get(_id), competitionId: id, name, number, minutes, pass, difficulty })))
+    await db.Game.insertMany(games.map(({ _id, name, levelId, order, instructions, marks, enabled, image, variations }) =>
+      ({ _id: id + '-' + _id, templateId: _id, name, levelId: levelIds.get(levelId), order, instructions, marks, enabled, image, variations })))
+    await db.Competition.create({ _id: id, ...b, enabled: false })
+  } catch (e) {
+    await db.Game.deleteMany({ levelId: { $in: [...levelIds.values()] } })
+    await db.Level.deleteMany({ competitionId: id })
+    throw e
+  }
+  await competitionChanged(req, res, 'Create competition', id)
+})
+admin.patch('/competitions/:id', async (req, res) => {
+  const c = await getCompetition(req.params.id)
+  c.set(competitionInfo.strict().parse(req.body))
+  await c.save()
+  await competitionChanged(req, res, 'Update competition', c.id)
+})
+admin.post('/competitions/:id/:action', async (req, res) => {
+  const c = await getCompetition(req.params.id)
+  const action = z.enum(['start', 'stop']).parse(req.params.action)
+  if (action === 'start') {
+    const current = await db.activeEvent()
+    if (!playable(current)) {
+      // Create a fresh event instead of reopening the completed one.
+      const b = z.object({ name: str.max(100), end: z.coerce.date() }).strict().parse(req.body)
+      const now = new Date()
+      ensure(b.end > now, 'Choose a future end date', 409)
+      ensure(!current.publishing && (['closed', 'archived'].includes(current.status) || current.published || +current.end <= +now),
+        'A scheduled event already exists. Manage it under Events.', 409)
+      ensure(!(await db.Enrollment.exists({ current: true, status: 'playing' })), 'Finish active levels first', 409)
+      async function activate(session) {
+        const options = session ? { session } : {}
+        const [next] = await db.Event.create([{ name: b.name, year: Number(new Intl.DateTimeFormat('en', {year:'numeric',timeZone:'Asia/Kolkata'}).format(now)),
+          start: now, end: b.end, status: 'open', registration: true, capacity: 0, participation: false, published: false }], options)
+        // In production this switch is atomic; no historical records are modified.
+        const changed = await db.Settings.updateOne({ _id: 'site', eventId: current._id }, { $set: { eventId: next._id } }, options)
+        ensure(changed.matchedCount === 1, 'Active event changed; refresh and try again', 409)
+        await db.Competition.updateMany({ _id: { $ne: c.id } }, { $set: { enabled: false } }, options)
+        const started = await db.Competition.updateOne({ _id: c.id, archived: { $ne: true } }, { $set: { enabled: true } }, options)
+        ensure(started.matchedCount === 1, 'Competition has been deleted', 409)
+      }
+      if (prod) await mongoose.connection.transaction(activate)
+      else await activate()
+    } else {
+      ensure(current.registration, 'Enable registration in Events first', 409)
+      c.enabled = true
+      await c.save()
+    }
+  } else {
+    c.enabled = false
+    await c.save()
+  }
+  await competitionChanged(req, res, action + ' competition', c.id)
+})
+admin.delete('/competitions/:id', async (req, res) => {
+  const c = await getCompetition(req.params.id)
+  ensure(!c.enabled || !playable(await db.activeEvent()), 'Stop this competition before deleting it', 409)
+  ensure(!(await db.Enrollment.exists({ competitionId: c.id, status: 'playing' })), 'Finish active levels first', 409)
+  // Logical removal keeps historic attempts, referenced challenges and certificates valid.
+  c.enabled = false
+  c.archived = true
+  await c.save()
+  await competitionChanged(req, res, 'Delete competition (archive)', c.id)
 })
 admin.post('/events/:id/:action', async (req, res) => {
   const e = await db.Event.findById(req.params.id)

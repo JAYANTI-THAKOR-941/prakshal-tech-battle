@@ -30,6 +30,8 @@ export const Competition = define('Competition', {
   _id: String,
   name: required,
   enabled: Boolean,
+  archived: { type: Boolean, default: false },
+  template: { type: String, enum: ['hardware', 'networking'] },
   description: required,
   tagline: required,
 })
@@ -57,6 +59,7 @@ export const Level = define('Level', {
 export const Game = define('Game', {
   _id: String,
   levelId: { type: String, ref: 'Level' },
+  templateId: String,
   name: required,
   order: Number,
   instructions: required,

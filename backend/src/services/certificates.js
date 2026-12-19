@@ -8,7 +8,7 @@ import { Enrollment, Certificate, Competition, Event } from '../models/index.js'
 import { ranked } from '../engine/scoring/index.js'
 import { ensure } from '../utils/http.js'
 export const award = (track, rank) => {
-  const field = track === 'networking' ? 'Network' : 'Hardware'
+  const field = track === 'networking' ? 'Network' : track === 'hardware' ? 'Hardware' : 'Competition'
   return (
     ['', 'Ultimate ' + field + ' Champion', field + ' Expert', field + ' Star'][rank] ||
     'Competition Winner'
