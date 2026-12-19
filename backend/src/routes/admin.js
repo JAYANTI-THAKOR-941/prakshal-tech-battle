@@ -316,7 +316,7 @@ async function entries(req, name) {
       .populate('studentId', 'fullName rollNumber course batch')
       .lean()
     rows = attempts
-      .filter((a) => name !== 'winners' || a.result?.isWinner)
+      .filter((a) => a.studentId && (name !== 'winners' || a.result?.isWinner))
       .map((a) => ({
         _id: a._id,
         fullName: a.studentId.fullName,
