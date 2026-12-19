@@ -2,9 +2,12 @@
 export function canEnter(attempt, number) {
   const levels = attempt.progress.levels
   if (number === 1) return attempt.status === 'ready' && levels.length === 0
-  return (number === 2 || number === 3) && attempt.status === 'qualified' &&
-    levels.length === number - 1 && levels.at(-1)?.number === number - 1 &&
-    levels.at(-1).status === 'qualified' && attempt.approvedLevel === number
+  const last = levels.at(-1)
+  const passed = attempt.status === 'qualified' && last?.status === 'qualified'
+  const rejectedLevelOne = number === 2 && attempt.status === 'eliminated' &&
+    last?.status === 'failed' && !attempt.result?.isPublished
+  return (number === 2 || number === 3) && (passed || rejectedLevelOne) &&
+    levels.length === number - 1 && last?.number === number - 1 && attempt.approvedLevel === number
 }
 
 export function meritRows(attempts, target) {
@@ -12,9 +15,11 @@ export function meritRows(attempts, target) {
   for (const a of attempts) {
     const student = a.studentId
     const previous = a.progress.levels[target - 2]
-    if (!student || previous?.number !== target - 1 || previous.status !== 'qualified') continue
+    if (!student || previous?.number !== target - 1 ||
+      !(previous.status === 'qualified' || (target === 2 && previous.status === 'failed'))) continue
     rows.push({
       id: a._id, name: student.fullName, roll: student.rollNumber, batch: student.batch,
+      previousStatus: previous.status,
       score: previous.score, time: Math.max(0, previous.submittedAt - previous.startedAt),
       started: a.progress.levels.length >= target,
       selected: canEnter(a, target) || (a.status === 'did-not-start' && a.approvedLevel === target),
