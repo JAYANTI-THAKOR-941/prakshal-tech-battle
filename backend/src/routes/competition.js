@@ -11,10 +11,15 @@ import { rateLimit } from 'express-rate-limit'
 export const router = Router()
 const student = [auth, role('student')]
 export async function stats(event) {
-  const [registered, attempts] = await Promise.all([
+  const [registered, enrolled] = await Promise.all([
     db.User.countDocuments({ role: 'student', practice: { $ne: true } }),
-    db.Enrollment.find({ eventId: event._id, current: true }).select('-progress.levels.games').lean(),
+    db.Enrollment.find({ eventId: event._id, current: true })
+      .select('-progress.levels.games')
+      .populate('studentId', '_id')
+      .lean(),
   ])
+  // A removed user can leave a legacy enrollment; it is not a current participant.
+  const attempts = enrolled.filter(a => a.studentId)
   const count = (f) => attempts.filter(f).length
   const completed = count((a) => a.completedAt)
   return {
