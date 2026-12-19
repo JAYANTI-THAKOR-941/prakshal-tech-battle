@@ -209,10 +209,12 @@ export async function board(event, id, official = false) {
   if (official && !event.published) return []
   const rows = await Leaderboard(event._id, id)
   const entries = rows
-    .filter((a) => !official || (a.result?.isPublished && a.result.isWinner))
+    .filter((a) => official
+      ? a.result?.isPublished && a.result.isWinner && (a.result.displayName || a.studentId?.fullName)
+      : Boolean(a.studentId))
     .map((a) => ({
       id: a._id,
-      name: official ? a.result.displayName : a.studentId.fullName,
+      name: official ? (a.result.displayName || a.studentId.fullName) : a.studentId.fullName,
       competitionId: id,
       level: a.progress.levels.length,
       totalScore: a.progress.totalScore,
