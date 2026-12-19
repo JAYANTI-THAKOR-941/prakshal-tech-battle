@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -180,8 +180,12 @@ function Journey({ a, detail }) {
   const total = site.games.filter((g) => levels.some((l) => l._id === g.levelId)).length
   const done = p.levels.flatMap((l) => l.games).filter((g) => g.status === 'submitted').length
   const next = levels.find((l) => l.number === (last?.number || 0) + 1)
-  const pending = !user.practice && status === 'qualified' && next && a.approvedLevel !== next.number
-  const canStart = ['ready', 'qualified'].includes(status) && !!next && !pending
+  const rejected = status === 'eliminated' && last?.number === 1 && last.status === 'failed' &&
+    next?.number === 2 && !a.result?.isPublished && !site.event.published && site.event.status !== 'archived'
+  const awaiting = !user.practice && !!next && (status === 'qualified' || rejected)
+  const pending = awaiting && a.approvedLevel !== next.number
+  const selected = awaiting && !pending
+  const canStart = !!next && (status === 'ready' || selected || (user.practice && status === 'qualified'))
   async function start() {
     if (playing) return go('/arena')
     if (!canStart) return
@@ -209,7 +213,11 @@ function Journey({ a, detail }) {
             {last?.timedOut ? 'Time expired. ' : ''}
             {winner
               ? 'Competition winner! You cleared all three levels.'
-              : a.result
+              : selected
+                ? 'Selected by admin • Level ' + next.number + ' unlocked. Your previous marks are unchanged.'
+                : rejected
+                  ? 'Level 1 rejected • You can still be selected by the admin for Level 2.'
+                : a.result
                 ? user.practice ? 'Practice ended. Try again above.'
                   : status === 'not-selected' ? 'Event complete. You passed Level ' + last.number + ' and were not selected for the next level.'
                   : status === 'did-not-start' ? 'Event complete. You were selected but did not start the next level.'
@@ -223,7 +231,7 @@ function Journey({ a, detail }) {
                     : 'Starting Level 1 locks your choice. The timer continues if you leave.'}
           </p>
           <div className="row flex-wrap mt-5">
-            {a.result ? (
+            {a.result && !awaiting ? (
               <>
                 <Link className="btn small" to="/student/results">
                   View results
@@ -241,12 +249,13 @@ function Journey({ a, detail }) {
                 <Play size={16} />
                 {playing
                   ? 'Resume Competition'
-                  : pending ? 'Awaiting merit selection'
+                  : pending ? 'Level ' + next.number + ' locked · Awaiting selection'
                   : last
                     ? next ? 'Start Level ' + next.number : 'Next level unavailable'
                     : 'Start Competition'}
               </button>
             )}
+            {rejected && <Link className="link" to="/student/results">View Level 1 results</Link>}
             {!user.practice && !a.isLocked && (
               <Link to="/choose-competition" className="link">
                 Change competition
@@ -275,7 +284,7 @@ function Journey({ a, detail }) {
         <div className="journey">
           {levels.map((l, i) => {
             const attempt = p.levels.find((entry) => entry.number === l.number),
-              locked = !attempt && (!canStart || next?._id !== l._id || a.result),
+              locked = !attempt && (!canStart || next?._id !== l._id),
               Icon = locked ? LockKeyhole : attempt?.status === 'qualified' ? CircleCheck : Gamepad2
             return (
               <details key={l._id}>
@@ -394,7 +403,15 @@ function PracticeControls({ attempt }) {
 export default function Student() {
   const { section } = useParams(),
     { user } = store()
-  const [a, , err] = useData('/students/dashboard', true)
+  const [a, refresh, err] = useData('/students/dashboard', true)
+  const waitingForSelection = !user.practice && (a?.status === 'qualified' ||
+    (a?.status === 'eliminated' && a.progress.levels.at(-1)?.number === 1 && !a.result?.isPublished))
+  // Socket updates usually arrive immediately; also poll while awaiting the admin if the socket is unavailable.
+  useEffect(() => {
+    if (!waitingForSelection) return
+    const timer = setInterval(refresh, 5000)
+    return () => clearInterval(timer)
+  }, [waitingForSelection, a?._id])
   const title = section
     ? links.find((l) => l[0] === '/student/' + section)?.[1] || 'Dashboard'
     : 'Welcome, ' + user.fullName.split(' ')[0]
