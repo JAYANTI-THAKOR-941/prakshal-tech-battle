@@ -34,8 +34,9 @@ test('merit uses previous level only and shares equal ranks', () => {
   entries[0].approvedLevel = 2
   entries[1].progress.levels.push({ number: 2, status: 'playing' })
   entries[4].progress.levels[0].status = 'failed'
+  entries[4].status = 'eliminated'
   const rows = meritRows(entries, 2)
-  assert.deepEqual(rows.map(r => [r.roll, r.rank]), [['C', 1], ['D', 1], ['B', 3], ['A', 4]])
+  assert.deepEqual(rows.map(r => [r.roll, r.rank]), [['C', 1], ['D', 1], ['B', 3], ['A', 4], ['E', 5]])
   assert.ok(rows[2].started)
   assert.ok(rows[3].selected)
   assert.deepEqual(meritRows(entries, 3), [])
@@ -55,4 +56,31 @@ test('publishing closes merit decisions without awarding a win or changing score
     assert.equal(meritRows([row], 2)[0].selected, approved)
     assert.equal(canEnter(row, 2), false)
   }
+})
+
+test('rejected Level 1 students require explicit Level 2 approval and cannot bypass Level 3', () => {
+  const a = candidate('R', 15, 900)
+  a.status = 'eliminated'
+  a.progress.levels[0].status = 'failed'
+  a.progress.totalScore = 15
+  a.progress.totalTime = 900
+  a.result = { isPublished: false }
+  assert.equal(canEnter(a, 2), false)
+  assert.equal(meritRows([a], 2)[0].previousStatus, 'failed')
+  a.approvedLevel = 2
+  assert.equal(canEnter(a, 2), true)
+  assert.equal(meritRows([a], 2)[0].selected, true)
+  assert.equal(canEnter(a, 3), false)
+  delete a.approvedLevel
+  assert.equal(canEnter(a, 2), false)
+  a.approvedLevel = 2
+  a.result.isPublished = true
+  assert.equal(canEnter(a, 2), false)
+  a.result.isPublished = false
+  closeSelection(a)
+  assert.equal(a.status, 'did-not-start')
+  assert.equal(a.result.level1Score, 15)
+  assert.equal(a.result.isWinner, false)
+  assert.equal(canEnter(a, 2), false)
+  assert.equal(meritRows([a], 2)[0].selected, true)
 })
