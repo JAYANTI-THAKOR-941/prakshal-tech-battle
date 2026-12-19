@@ -19,7 +19,7 @@ function Protect({ role, children }) {
   )
 }
 export default function App() {
-  const { site, failed, user, init, update } = store()
+  const { site, failed, user, init, update, connecting, connectAttempt } = store()
   const loc = useLocation()
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -31,7 +31,8 @@ export default function App() {
     const lost = () => toast('Offline • your timer keeps running', { id: 'network', duration: Infinity })
     const back = () => {
       toast.success('Back online', { id: 'network' })
-      reload()
+      if (store.getState().failed) init()
+      else reload()
     }
     socket.on('update', reload)
     socket.on('connect', reload)
@@ -50,13 +51,20 @@ export default function App() {
     return (
       <div className="wrap section">
         <h1>Unable to reach the arena</h1>
-        <p>Check your connection and try again.</p>
+        <p>The server did not respond after several attempts. Check your connection and retry.</p>
         <button className="btn" onClick={init}>
           Retry
         </button>
       </div>
     )
-  if (!site || user === undefined) return <Loading />
+  if (!site || user === undefined || connecting)
+    return connectAttempt > 1 ? (
+      <div className="wrap section">
+        <h1>Connecting to the arena</h1>
+        <p>The server may be waking up. We're reconnecting automatically.</p>
+        <Loading />
+      </div>
+    ) : <Loading />
   const student = (node) => <Protect role="student">{node}</Protect>
   return (
     <Suspense fallback={<Loading />}>
