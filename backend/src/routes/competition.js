@@ -104,17 +104,13 @@ router.get('/certificates/verify/:id', async (req, res) => {
   ensure(c, 'Certificate unavailable or revoked', 404)
   res.json(c)
 })
-router.get(['/students/certificates', '/certificates'], ...student, async (req, res) =>
-  res.json(await db.Certificate.find({ studentId: req.user.id, status: 'published' })),
-)
-router.get('/certificates/:id/download', auth, async (req, res) => {
-  const c = await db.Certificate.findOne({
-    certificateId: req.params.id,
-    ...(req.user.role === 'admin' ? {} : { studentId: req.user.id, status: 'published' }),
-  })
+// Certificates are retained for admin use; legacy student clients receive no records.
+router.get(['/students/certificates', '/certificates'], ...student, (req, res) => res.json([]))
+router.get('/certificates/:id/download', auth, role('admin'), async (req, res) => {
+  const c = await db.Certificate.findOne({ certificateId: req.params.id })
   ensure(c, 'Certificate unavailable', 404)
   res.type('pdf')
-  if (req.user.role === 'admin' && req.query.download !== '1')
+  if (req.query.download !== '1')
     res.set('Content-Disposition', 'inline; filename="' + c.certificateId + '.pdf"')
   else res.attachment(c.certificateId + '.pdf')
   res.send(await pdf(c))

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useParams, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   Gamepad2,
@@ -7,7 +7,6 @@ import {
   ChartColumn,
   Trophy,
   Medal,
-  FileBadge,
   UserRound,
   Settings,
   Play,
@@ -17,7 +16,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import Panel from '../../layouts/Panel'
-import { store, http, warn, useData, date, duration, base } from '../../api'
+import { store, http, warn, useData, date, duration } from '../../api'
 import { Loading, Empty } from '../../components/common/UI'
 import { Countdown } from '../../components/home/Hero'
 import { Board } from '../../components/home/Board'
@@ -28,7 +27,6 @@ const links = [
   ['/student/progress', 'My Progress', ChartColumn],
   ['/student/leaderboard', 'Leaderboard', Trophy],
   ['/student/results', 'My Results', Medal],
-  ['/student/certificates', 'Certificates', FileBadge],
   ['/student/profile', 'Profile', UserRound],
   ['/student/settings', 'Settings', Settings],
 ]
@@ -103,47 +101,30 @@ function Profile({ settings }) {
     </div>
   )
 }
-function Records({ certs }) {
-  const [rows, , err] = useData('/students/' + (certs ? 'certificates' : 'results'), true)
+function Records() {
+  const [rows, , err] = useData('/students/results', true)
   return (
     <div className="stack">
       {err ||
         (!rows ? (
           <Loading />
         ) : !rows.length ? (
-          <Empty>{certs ? 'Published certificates will be available here.' : 'No attempts yet.'}</Empty>
+          <Empty>No attempts yet.</Empty>
         ) : (
           rows.map((r) => (
             <div key={r._id} className="card">
-              {certs ? (
-                <>
-                  <h3>{r.title}</h3>
-                  <p>
-                    {r.competition} • {r.score} marks • {date(r.date, false)}
-                  </p>
-                  <a
-                    className="btn small mt-4"
-                    href={base + '/certificates/' + r.certificateId + '/download'}
-                  >
-                    Download PDF
-                  </a>
-                </>
-              ) : (
-                <>
-                  <h3>
-                    {r.eventId.name} {r.eventId.year}
-                  </h3>
-                  <p>
-                    {r.competitionId} • Attempt {r.attemptNumber} •{' '}
-                    {r.current ? r.status.replaceAll('-', ' ') : 'Retry authorized'}
-                  </p>
-                  <h4 className="mt-2">
-                    {r.progress.totalScore} marks • {duration(r.progress.totalTime)}{' '}
-                    {r.result?.rank && ' • Official rank ' + r.result.rank}
-                  </h4>
-                  <Progress a={r} />
-                </>
-              )}
+              <h3>
+                {r.eventId.name} {r.eventId.year}
+              </h3>
+              <p>
+                {r.competitionId} • Attempt {r.attemptNumber} •{' '}
+                {r.current ? r.status.replaceAll('-', ' ') : 'Retry authorized'}
+              </p>
+              <h4 className="mt-2">
+                {r.progress.totalScore} marks • {duration(r.progress.totalTime)}{' '}
+                {r.result?.rank && ' • Official rank ' + r.result.rank}
+              </h4>
+              <Progress a={r} />
             </div>
           ))
         ))}
@@ -236,9 +217,7 @@ function Journey({ a, detail }) {
                 <Link className="btn small" to="/student/results">
                   View results
                 </Link>
-                {!user.practice && <Link className="link" to="/student/certificates">
-                  Certificates →
-                </Link>}
+
               </>
             ) : (
               <button
@@ -412,6 +391,7 @@ export default function Student() {
     const timer = setInterval(refresh, 5000)
     return () => clearInterval(timer)
   }, [waitingForSelection, a?._id])
+  if (section === 'certificates') return <Navigate to="/student/results" replace />
   const title = section
     ? links.find((l) => l[0] === '/student/' + section)?.[1] || 'Dashboard'
     : 'Welcome, ' + user.fullName.split(' ')[0]
@@ -423,8 +403,8 @@ export default function Student() {
           <Profile key={section} settings={section === 'settings'} />
         ) : section === 'leaderboard' ? (
           <Board initial={a?.competitionId} />
-        ) : ['certificates', 'results'].includes(section) ? (
-          <Records key={section} certs={section === 'certificates'} />
+        ) : section === 'results' ? (
+          <Records />
         ) : a === undefined ? (
           <Loading />
         ) : user.practice ? (
