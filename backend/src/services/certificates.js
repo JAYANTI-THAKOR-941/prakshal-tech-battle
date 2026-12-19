@@ -27,7 +27,7 @@ export async function publish(event) {
       409,
     )
     for (const c of await Competition.find()) {
-      const rows = await Enrollment.find({
+      const attempts = await Enrollment.find({
         competitionId: c.id,
         eventId: event.id,
         current: true,
@@ -35,6 +35,7 @@ export async function publish(event) {
       })
         .sort({ 'progress.totalScore': -1, 'progress.totalTime': 1 })
         .populate('studentId', 'fullName')
+      const rows = attempts.filter(row => row.studentId)
       const winners = ranked(
         rows.filter((r) => r.result?.isWinner).map((r) => ({ id: r.id, ...r.result.toObject() })),
       )
