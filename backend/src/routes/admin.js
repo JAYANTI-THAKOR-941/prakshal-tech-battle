@@ -166,6 +166,43 @@ admin.get('/students/:id', async (req, res) => {
   ensure(user, 'Student not found', 404)
   res.json({ ...safe(user), attempts: (await db.Enrollment.find({ studentId: user.id })).map(visible) })
 })
+// Student deletion is separate from generic resource deletion: it must remove dependent records.
+admin.delete('/students/:id', async (req, res) => {
+  const id = z.string().regex(/^[a-f0-9]{24}$/i).parse(req.params.id)
+  async function removeStudent(session) {
+    const options = { session }
+    const student = await db.User.findOne({ _id: id, role: 'student' }, null, options)
+    ensure(student, 'Student not found', 404)
+    const filter = { studentId: student._id }
+    const eventIds = await db.Enrollment.distinct('eventId', filter, options)
+    ensure(
+      !(await db.Event.exists({ _id: { $in: eventIds }, $or: [{ published: true }, { publishing: true }] }).session(session)),
+      'This student has finalized or publishing results. Deactivate the account instead.',
+      409,
+    )
+    // Guard against publication starting while an Atlas transaction is in progress.
+    if (session && eventIds.length)
+      await db.Event.updateMany({ _id: { $in: eventIds } }, { $inc: { __v: 1 } }, options)
+    // Disable sign-in before cleanup (also protects standalone local development).
+    await db.User.updateOne({ _id: student._id, role: 'student' }, { $set: { isActive: false }, $inc: { version: 1, __v: 1 } }, options)
+    await db.Enrollment.deleteMany(filter, options)
+    await db.Practice.deleteMany(filter, options)
+    await db.Certificate.deleteMany(filter, options)
+    await db.PasswordResetToken.deleteMany(filter, options)
+    await db.AuditLog.deleteMany({ actor: student._id }, options)
+    await db.User.deleteOne({ _id: student._id, role: 'student' }, options)
+    await db.AuditLog.create([{ actor: req.user._id, action: 'DELETE students', target: id }], options)
+  }
+  try {
+    await db.User.db.transaction(removeStudent)
+  } catch (error) {
+    // The local development database may be a standalone MongoDB instance.
+    if (prod || error.code !== 20) throw error
+    await removeStudent(null)
+  }
+  req.changed()
+  res.json({ ok: true, id })
+})
 admin.post('/students/:id/retry', async (req, res) => {
   const event = await db.activeEvent()
   ensure(!event.published && !event.publishing, 'Results already finalized', 409)
