@@ -124,12 +124,13 @@ admin.get('/merit', async (req, res) => {
   const event = await db.activeEvent()
   const attempts = await db.Enrollment.find({
     eventId: event._id, competitionId: track, current: true,
-    ['progress.levels.' + (level - 2) + '.status']: 'qualified',
-  }).select('studentId approvedLevel status progress.levels.number progress.levels.status progress.levels.score progress.levels.startedAt progress.levels.submittedAt')
+    ['progress.levels.' + (level - 2) + '.status']: level === 2 ? { $in: ['qualified', 'failed'] } : 'qualified',
+  }).select('studentId approvedLevel status result.isPublished progress.levels.number progress.levels.status progress.levels.score progress.levels.startedAt progress.levels.submittedAt')
     .populate('studentId', 'fullName rollNumber batch').lean()
   const rows = meritRows(attempts, level)
   const visibleRows = req.query.filter === 'selected' ? rows.filter(r => r.selected || r.started)
-    : req.query.filter === 'pending' ? rows.filter(r => !r.selected && !r.started) : rows
+    : req.query.filter === 'pending' ? rows.filter(r => !r.selected && !r.started)
+    : req.query.filter === 'rejected' ? rows.filter(r => r.previousStatus === 'failed') : rows
   const search = String(req.query.search || '').trim().toLowerCase()
   const matches = visibleRows.filter(r => [r.name, r.roll, r.batch].some(x => x?.toLowerCase().includes(search)))
   const page = Math.max(1, parseInt(req.query.page, 10) || 1)
@@ -146,10 +147,14 @@ admin.post('/merit/:id', async (req, res) => {
   const id = z.string().regex(/^[a-f0-9]{24}$/i).parse(req.params.id)
   // Increment the document version so a concurrent start cannot use a revoked approval.
   const a = await db.Enrollment.findOneAndUpdate({
-    _id: id, eventId: event._id, competitionId: track, current: true, status: 'qualified',
+    _id: id, eventId: event._id, competitionId: track, current: true,
     'progress.levels': { $size: level - 1 },
     ['progress.levels.' + (level - 2) + '.number']: level - 1,
-    ['progress.levels.' + (level - 2) + '.status']: 'qualified',
+    'result.isPublished': { $ne: true },
+    $or: [
+      { status: 'qualified', ['progress.levels.' + (level - 2) + '.status']: 'qualified' },
+      ...(level === 2 ? [{ status: 'eliminated', 'progress.levels.0.status': 'failed' }] : []),
+    ],
     approvedLevel: selected ? { $ne: level } : level,
   }, {
     ...(selected ? { $set: { approvedLevel: level } } : { $unset: { approvedLevel: 1 } }),
